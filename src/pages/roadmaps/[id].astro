@@ -119,9 +119,9 @@ const jsonLd = [{
 
       {k.course && (
         <section class="rounded-xl border border-ember/40 bg-[color-mix(in_oklab,var(--color-ember)_7%,var(--color-surface))] p-4">
-          <h2 class="text-sm font-semibold text-text">Practise free with {courseName}</h2>
-          <p class="mt-1.5 text-sm leading-relaxed text-muted">{k.id === 'flutter' ? 'Timed mock tests, labs, exam prep and cheat sheets built for this roadmap.' : 'Tested sample projects, capstones, interview questions and cheat sheets built for this roadmap.'}</p>
-          <a href={k.course} class="kx-btn kx-btn-primary mt-4 w-full">Open {k.id === 'flutter' ? 'Flutter practice' : '.NET practice'}</a>
+          <h2 class="text-sm font-semibold text-text">Learn it free with {courseName}</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-muted">{k.id === 'flutter' ? 'Lessons on how Flutter works and how apps ship, with hands-on tasks, mock tests, labs and cheat sheets.' : 'Lessons on how .NET works and how services ship, with hands-on tasks, tested sample projects, interview questions and cheat sheets.'}</p>
+          <a href={k.course} class="kx-btn kx-btn-primary mt-4 w-full">Open the {k.id === 'flutter' ? 'Flutter' : '.NET'} course</a>
         </section>
       )}
 
