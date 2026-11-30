@@ -74,7 +74,7 @@
     "flagship": false,
     "status": "live",
     "tagline": "The Flutter roadmap, with free practice.",
-    "summary": "The full Flutter roadmap with timed mock tests, a CRUD lab, practice labs, cheat sheets and a skills checklist.",
+    "summary": "The Flutter roadmap plus platform-first notes on the engine, tooling, architecture, backends, Android and iOS, with mock tests and labs.",
     "audience": "Beginners to mobile developers and exam candidates",
     "level": "Beginner to Intermediate",
     "topics": [
@@ -89,19 +89,19 @@
     "repoUrl": "https://github.com/Karma-tic/flutter-course",
     "stats": [
       {
-        "label": "Curriculum Modules",
-        "value": "10",
-        "source": "flutter-course README and curriculum index"
+        "label": "Course Parts",
+        "value": "11 + optional",
+        "source": "flutter-course src/data/curriculum/structure.ts"
+      },
+      {
+        "label": "Core Lessons",
+        "value": "65",
+        "source": "flutter-course structure.ts core parts, each with a hands-on platform task"
       },
       {
         "label": "Timed Mock Exams",
         "value": "5",
-        "source": "flutter-course mock test suite with 100 questions"
-      },
-      {
-        "label": "Calculation Problems",
-        "value": "20+",
-        "source": "flutter-course commercial exam problems"
+        "source": "flutter-course src/data/exam/mockTests.ts"
       },
       {
         "label": "Platform Scope",
@@ -113,7 +113,7 @@
       "sdk": "Flutter 3.x",
       "dart": "Dart 3.x"
     },
-    "lastVerified": "2026-11-07",
+    "lastVerified": "2026-11-30",
     "badges": [
       "Live",
       "100% Free",
