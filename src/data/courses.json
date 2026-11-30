@@ -6,7 +6,7 @@
     "flagship": true,
     "status": "live",
     "tagline": "The .NET roadmap, with tested projects.",
-    "summary": "The full .NET and C# roadmap with 16 tested sample projects, interview prep, cheat sheets and a skills checklist.",
+    "summary": "The .NET roadmap plus platform-first notes: runtime, tooling, data, ASP.NET Core, Docker, hosting and observability, with 16 tested projects.",
     "audience": "Beginners to job-seeking backend engineers",
     "level": "Beginner to Advanced",
     "topics": [
@@ -23,31 +23,31 @@
     "repoUrl": "https://github.com/Karma-tic/dotnet-academy",
     "stats": [
       {
-        "label": "Modules",
-        "value": "12",
-        "source": "dotnet-academy repo /content/lessons"
+        "label": "Course Parts",
+        "value": "10 + optional",
+        "source": "dotnet-academy site/src/content/lessons/structure.ts"
       },
       {
         "label": "SDK Version",
         "value": ".NET 10 LTS",
-        "source": "dotnet-academy global.json SDK 10.0.100"
+        "source": "dotnet-academy samples/global.json SDK 10.0.400"
       },
       {
         "label": "Tested Projects",
         "value": "16",
-        "source": "dotnet-academy /samples Capstones and Labs"
+        "source": "dotnet-academy /samples solution built with -warnaserror in CI"
       },
       {
         "label": "Interview Q&A",
-        "value": "200+",
-        "source": "dotnet-academy Career Hub interview questions"
+        "value": "33",
+        "source": "dotnet-academy site/src/content/career/interviewQuestions.ts"
       }
     ],
     "versions": {
       "sdk": ".NET 10.0.100",
       "csharp": "C# 14"
     },
-    "lastVerified": "2026-11-07",
+    "lastVerified": "2026-11-30",
     "badges": [
       "Flagship",
       "100% Free",
