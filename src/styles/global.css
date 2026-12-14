@@ -213,3 +213,30 @@ details[open] .kx-chevron { rotate: 180deg; }
   background-size: 14px; background-position: center; background-repeat: no-repeat;
 }
 .kx-check:focus-visible { outline: 2px solid var(--color-ember); outline-offset: 2px; }
+
+/* Page-to-page morphs (cross-document view transitions, no JavaScript).
+   Browsers without support just navigate normally. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+
+/* Detail pages (a path or a roadmap): a quiet hero tinted by the destination's hue */
+.kx-detail-hero { background: radial-gradient(55% 80% at 85% 0%, color-mix(in oklab, var(--hue, var(--color-ember)) 14%, transparent), transparent 70%); }
+.kx-hero-icon {
+  display: inline-grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 16px;
+  color: var(--hue, var(--color-ember)); background: color-mix(in oklab, var(--hue, var(--color-ember)) 12%, var(--color-surface));
+  border: 1px solid color-mix(in oklab, var(--hue, var(--color-ember)) 35%, var(--color-line));
+}
+.kx-facts { display: flex; flex-wrap: wrap; gap: .75rem 2rem; }
+.kx-facts dt { font-size: .75rem; color: var(--color-dim); }
+.kx-facts dd { margin-top: .15rem; font-size: .9375rem; font-weight: 500; color: var(--color-text); }
+.kx-hued:hover { border-color: color-mix(in oklab, var(--hue) 45%, var(--color-line)); }
+.kx-hued:hover .kx-arrow { color: var(--hue); }
+
+/* A big choice tile: the first thing on pages that ask before they show */
+.kx-pick-tile { display: flex; flex-direction: column; justify-content: flex-start; width: 100%; height: 100%; text-align: left; padding: 1.25rem; border-radius: 14px; border: 1px solid var(--color-line); background: var(--color-surface); cursor: pointer; transition: border-color .2s, background-color .2s, translate .2s; }
+.kx-pick-tile:hover { border-color: color-mix(in oklab, var(--color-ember) 45%, var(--color-line)); background: var(--color-surface-2); translate: 0 -2px; }
+.kx-pick-tile:focus-visible { outline: 2px solid var(--color-ember); outline-offset: 2px; }
+.kx-pick-tile[aria-current='true'] { border-color: var(--color-ember); background: color-mix(in oklab, var(--color-ember) 8%, var(--color-surface)); }

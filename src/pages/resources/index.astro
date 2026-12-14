@@ -20,6 +20,7 @@ const counts = Object.fromEntries(TYPE_ORDER.map((t) => [t, resources.filter((r)
     <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted"><span class="num">{resources.length}</span> resources, each with the reason it is here and a tip on how to use it. Checked <span class="num">{LAST_CHECKED}</span>.</p>
   </section>
 
+  <div id="kx-res">
   <form id="kx-filters" class="z-30 mt-8 border-y md:sticky md:top-16 border-line bg-ink/90 backdrop-blur-md" role="search" aria-label="Filter resources" onsubmit="return false">
     <div class="mx-auto max-w-6xl space-y-3 px-4 py-4 sm:px-6">
       <div class="flex flex-wrap items-center gap-3">
@@ -28,7 +29,7 @@ const counts = Object.fromEntries(TYPE_ORDER.map((t) => [t, resources.filter((r)
           <Icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-dim" />
           <input id="kx-q" type="search" name="q" placeholder="Search by name, topic or creator" autocomplete="off" class="h-11 w-full rounded-full border border-line bg-surface pl-10 pr-4 text-[0.95rem] text-text placeholder:text-dim focus:border-ember/60 focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ember/30" />
         </label>
-        <label class="relative">
+        <label class="kx-browse-only relative">
           <span class="sr-only">Path</span>
           <select id="kx-track" name="track" class="h-11 appearance-none rounded-full border border-line bg-surface pl-4 pr-10 text-sm text-text focus:border-ember/60 focus:outline-none focus:ring-2 focus:ring-ember/30">
             <option value="">All paths</option>
@@ -36,7 +37,7 @@ const counts = Object.fromEntries(TYPE_ORDER.map((t) => [t, resources.filter((r)
           </select>
           <Icon name="chevron-down" class="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-dim" />
         </label>
-        <label class="relative">
+        <label class="kx-browse-only relative">
           <span class="sr-only">Cost</span>
           <select id="kx-cost" name="cost" class="h-11 appearance-none rounded-full border border-line bg-surface pl-4 pr-10 text-sm text-text focus:border-ember/60 focus:outline-none focus:ring-2 focus:ring-ember/30">
             <option value="">Any cost</option>
@@ -46,19 +47,36 @@ const counts = Object.fromEntries(TYPE_ORDER.map((t) => [t, resources.filter((r)
           </select>
           <Icon name="chevron-down" class="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-dim" />
         </label>
-        <button type="button" id="kx-india" class="kx-chip !min-h-11" aria-pressed="false">India and Hindi</button>
+        <button type="button" id="kx-india" class="kx-browse-only kx-chip !min-h-11" aria-pressed="false">India and Hindi</button>
       </div>
-      <div class="kx-scroll-row" role="group" aria-label="Type">
+      <div class="kx-browse-only kx-scroll-row" role="group" aria-label="Type">
         <button type="button" class="kx-chip snap-start" data-type="" aria-pressed="true">All <span class="num text-dim">{resources.length}</span></button>
         {TYPE_ORDER.map((t) => <button type="button" class="kx-chip snap-start" data-type={t} aria-pressed="false"><Icon name={TYPES[t].icon} class="size-3.5" />{TYPES[t].plural} <span class="num text-dim">{counts[t]}</span></button>)}
       </div>
     </div>
   </form>
 
-  <section class="mx-auto max-w-6xl px-4 pt-6 sm:px-6" aria-label="Results">
+
+  <section id="kx-pick" class="mx-auto max-w-6xl px-4 pt-8 sm:px-6" aria-labelledby="kx-pick-h">
+    <h2 id="kx-pick-h" class="font-heading text-2xl font-semibold tracking-[-0.02em] text-text">What do you need right now?</h2>
+    <p class="mt-1 text-sm text-muted">Pick one kind. You can narrow by path, cost and language after.</p>
+    <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {TYPE_ORDER.map((t) => (
+        <li>
+          <button type="button" class="kx-pick-tile" data-pick-type={t}>
+            <span class="flex items-center justify-between"><Icon name={TYPES[t].icon} class="size-5 text-ember" /><span class="num text-sm text-dim">{counts[t]}</span></span>
+            <span class="mt-4 block font-heading text-lg font-semibold text-text">{TYPES[t].plural}</span>
+            <span class="mt-1 block text-sm leading-relaxed text-muted">{TYPES[t].blurb}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+    <button type="button" class="kx-btn kx-btn-ghost mt-6" data-pick-type=""><span>See all <span class="num">{resources.length}</span> at once</span></button>
+  </section>
+  <section class="kx-browse-only mx-auto max-w-6xl px-4 pt-6 sm:px-6" aria-label="Results">
     <div class="flex items-center justify-between gap-3">
       <p id="kx-count" class="text-sm text-muted" aria-live="polite">Showing <span class="num">{resources.length}</span> of <span class="num">{resources.length}</span></p>
-      <button type="button" id="kx-reset" class="hidden min-h-11 rounded-full px-3 text-sm text-ember-soft hover:underline">Clear filters</button>
+      <button type="button" id="kx-reset" class="hidden min-h-11 rounded-full px-3 text-sm text-ember-soft hover:underline">Start over</button>
     </div>
     <div id="kx-grid" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {sorted.map((r) => <ResourceCard r={r} />)}
@@ -72,15 +90,34 @@ const counts = Object.fromEntries(TYPE_ORDER.map((t) => [t, resources.filter((r)
       </div>
     </div>
   </section>
+</div>
 </Layout>
 
+<style>
+  #kx-pick { display: none; }
+  #kx-res[data-mode='pick'] #kx-pick { display: block; }
+  #kx-res[data-mode='pick'] .kx-browse-only { display: none; }
+</style>
+
 <script>
+  import { animate, stagger } from 'motion';
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const q = $<HTMLInputElement>('kx-q'), track = $<HTMLSelectElement>('kx-track'), cost = $<HTMLSelectElement>('kx-cost');
   const india = $<HTMLButtonElement>('kx-india'), count = $('kx-count'), empty = $('kx-empty'), reset = $('kx-reset');
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-res]'));
   const typeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('#kx-filters [data-type]'));
   let type = '';
+  let all = false;
+  const wrap = $('kx-res');
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const setMode = (browse: boolean) => {
+    const was = wrap.dataset.mode;
+    wrap.dataset.mode = browse ? 'browse' : 'pick';
+    if (was === 'pick' && browse && !calm()) {
+      const shown = cards.filter((c) => !c.hidden).slice(0, 9);
+      animate(shown, { opacity: [0, 1], y: [12, 0] }, { delay: stagger(0.035), duration: 0.3, ease: [0.2, 0.8, 0.2, 1] });
+    }
+  };
 
   const apply = (push = true) => {
     const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -99,6 +136,7 @@ const counts = Object.fromEntries(TYPE_ORDER.map((t) => [t, resources.filter((r)
     count.innerHTML = `Showing <span class="num">${n}</span> of <span class="num">${cards.length}</span>`;
     empty.classList.toggle('hidden', n > 0);
     const active = !!(type || tr || co || ind || words.length);
+    setMode(active || all);
     reset.classList.toggle('hidden', !active);
     typeBtns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.type || '') === type)));
     if (push) {
@@ -108,6 +146,7 @@ const counts = Object.fromEntries(TYPE_ORDER.map((t) => [t, resources.filter((r)
       if (tr) p.set('track', tr);
       if (co) p.set('cost', co);
       if (ind) p.set('india', '1');
+      if (all && !active) p.set('all', '1');
       history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
     }
   };
@@ -119,6 +158,7 @@ const counts = Object.fromEntries(TYPE_ORDER.map((t) => [t, resources.filter((r)
     track.value = p.get('track') || '';
     cost.value = p.get('cost') || '';
     india.setAttribute('aria-pressed', String(p.get('india') === '1'));
+    all = p.get('all') === '1';
     apply(false);
   };
 
@@ -127,9 +167,15 @@ const counts = Object.fromEntries(TYPE_ORDER.map((t) => [t, resources.filter((r)
   track.addEventListener('change', () => apply());
   cost.addEventListener('change', () => apply());
   india.addEventListener('click', () => { india.setAttribute('aria-pressed', String(india.getAttribute('aria-pressed') !== 'true')); apply(); });
-  typeBtns.forEach((b) => b.addEventListener('click', () => { type = b.dataset.type || ''; apply(); }));
-  const clear = () => { q.value = ''; type = ''; track.value = ''; cost.value = ''; india.setAttribute('aria-pressed', 'false'); apply(); };
+  typeBtns.forEach((b) => b.addEventListener('click', () => { type = b.dataset.type || ''; if (!type) all = true; apply(); }));
+  const clear = () => { all = false; q.value = ''; type = ''; track.value = ''; cost.value = ''; india.setAttribute('aria-pressed', 'false'); apply(); };
   reset.addEventListener('click', clear);
   $('kx-reset-2').addEventListener('click', clear);
+  document.querySelectorAll<HTMLButtonElement>('[data-pick-type]').forEach((b) => b.addEventListener('click', () => {
+    type = b.dataset.pickType || '';
+    all = !type;
+    apply();
+    $('kx-filters').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+  }));
   fromUrl();
 </script>
