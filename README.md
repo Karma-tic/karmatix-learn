@@ -74,12 +74,7 @@ Edit `fee`, `feeIndia`, `validity` and `note` in `src/data/certifications.json`,
 
 ### Stack roadmaps
 
-`src/data/roadmaps.json` holds one roadmap per tech stack, rendered at `/roadmaps/<id>/`. Each stage has a `topics` checklist (the skills), `learn` and `practise` resource ids, `build`, `prove` and an optional `hint`. The Flutter and .NET course sites show the same roadmap. After editing either one, re-export it:
-
-```bash
-node scripts/export-roadmap.mjs flutter ../flutter-course/src/data/roadmap.generated.ts
-node scripts/export-roadmap.mjs dotnet ../dotnet-academy/site/src/content/roadmap.generated.ts
-```
+`src/data/roadmaps.json` holds one roadmap per tech stack, rendered at `/roadmaps/<id>/`. Each stage has a `topics` checklist (the skills), `learn` and `practise` resource ids, `build`, `prove` and an optional `hint`. The Flutter and .NET course sites no longer show their own copy of the roadmap; they link here instead, so this is the only place to edit it. (`scripts/export-roadmap.mjs` is kept in case you want to export a roadmap again.)
 
 ### Writing rules
 
