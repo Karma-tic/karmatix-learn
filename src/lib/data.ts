@@ -67,3 +67,16 @@ export const host = (url: string) => new URL(url).hostname.replace(/^www\./, '')
 
 export { resources, paths, certifications, roadmaps };
 export const roadmapsFor = (pathId: string) => roadmaps.filter((r) => r.related === pathId);
+
+// One icon and hue per path. Roadmaps borrow the hue of the path they belong to.
+export const LOOK: Record<string, { icon: string; hue: string }> = {
+  frontend: { icon: 'layout-template', hue: '#7cc4ff' },
+  backend: { icon: 'server', hue: '#ff8a5c' },
+  mobile: { icon: 'smartphone', hue: '#b9a3ff' },
+  cloud: { icon: 'cloud', hue: '#8fd8ff' },
+  ai: { icon: 'brain', hue: '#ff8fb1' },
+  data: { icon: 'chart-column', hue: '#7fd1a2' },
+  dsa: { icon: 'binary', hue: '#f2c46d' },
+  security: { icon: 'shield-check', hue: '#a7e07a' },
+};
+export const hueOf = (pathId: string) => LOOK[pathId]?.hue ?? '#ff8a5c';

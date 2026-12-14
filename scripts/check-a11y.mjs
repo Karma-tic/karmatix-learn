@@ -60,7 +60,7 @@ for (const file of htmlFiles) {
   }
 }
 
-// Check JavaScript budget (< 30 KB gzipped)
+// Check JavaScript budget (< 120 KB gzipped). Raised from 30 KB to allow a small motion library.
 let totalJsBytes = 0;
 let totalJsGzip = 0;
 function findJs(dir) {
@@ -79,10 +79,10 @@ findJs(distDir);
 
 const jsKb = (totalJsBytes / 1024).toFixed(2);
 const jsGzipKb = (totalJsGzip / 1024).toFixed(2);
-console.log(`[Budget] Total JS: ${jsKb} KB (Gzipped: ${jsGzipKb} KB) - Budget ceiling: 30 KB gzipped.`);
+console.log(`[Budget] Total JS: ${jsKb} KB (Gzipped: ${jsGzipKb} KB) - Budget ceiling: 120 KB gzipped.`);
 
-if (totalJsGzip > 30 * 1024) {
-  errors.push(`JavaScript bundle exceeds 30 KB gzipped ceiling: ${jsGzipKb} KB`);
+if (totalJsGzip > 120 * 1024) {
+  errors.push(`JavaScript bundle exceeds 120 KB gzipped ceiling: ${jsGzipKb} KB`);
 }
 
 if (errors.length > 0) {

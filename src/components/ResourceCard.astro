@@ -27,7 +27,7 @@ const costClass = r.cost === 'free' ? 'kx-tag-free' : r.cost === 'paid' ? 'kx-ta
     </H>
     <p class="mt-0.5 text-xs text-dim">{r.by === host(r.url) ? r.by : `${r.by}, ${host(r.url)}`}</p>
     <p class="mt-3 text-sm leading-relaxed text-muted">{r.why}</p>
-    {showTip && <p class="mt-3 border-l-2 border-ember/60 pl-3 text-sm leading-relaxed text-text/90"><span class="sr-only">How to use it: </span>{r.tip}</p>}
+    {showTip && <details class="kx-tip relative z-10 mt-3"><summary class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 text-sm text-dim hover:text-text"><Icon name="chevron-down" class="kx-chevron size-3.5" />How to use it</summary><p class="pb-1 text-sm leading-relaxed text-muted">{r.tip}</p></details>}
     <div class="mt-auto flex flex-wrap gap-1.5 pt-4">
       <span class={`kx-tag ${costClass}`}>{COST[r.cost]}</span>
       {r.price && <span class="kx-tag">{r.price}</span>}

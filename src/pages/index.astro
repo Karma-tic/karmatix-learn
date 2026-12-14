@@ -1,20 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
-import { paths, resources, certifications, roadmaps, LAST_CHECKED, res, host } from '../lib/data';
+import { paths, resources, certifications, roadmaps, LAST_CHECKED, res, host, LOOK } from '../lib/data';
 import courses from '../data/courses.json';
 
 // One look per destination: a line icon (also the particle sculpture's shape) and a hue.
-const LOOK: Record<string, { icon: string; hue: string }> = {
-  frontend: { icon: 'layout-template', hue: '#7cc4ff' },
-  backend: { icon: 'server', hue: '#ff8a5c' },
-  mobile: { icon: 'smartphone', hue: '#b9a3ff' },
-  cloud: { icon: 'cloud', hue: '#8fd8ff' },
-  ai: { icon: 'brain', hue: '#ff8fb1' },
-  data: { icon: 'chart-column', hue: '#7fd1a2' },
-  dsa: { icon: 'binary', hue: '#f2c46d' },
-  security: { icon: 'shield-check', hue: '#a7e07a' },
-};
+
 // Raw icon markup, so the browser can draw each icon and turn it into particles
 const iconFiles = import.meta.glob('../icons/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const iconInner = (name: string) =>
@@ -105,7 +96,7 @@ const jsonLd = [
                 data-pick={d.id}
                 aria-current={i === 0 ? 'true' : undefined}
               >
-                <span class="kx-dest-icon"><Icon name={d.icon} class="size-[18px]" /></span>
+                <span class="kx-dest-icon" style={`view-transition-name:kx-icon-${d.id}`}><Icon name={d.icon} class="size-[18px]" /></span>
                 <span class="kx-dest-name">{d.name}</span>
               </a>
             </li>

@@ -23,17 +23,24 @@ const steps = [
     <div class="mx-auto max-w-6xl px-4 pb-14 pt-14 sm:px-6 sm:pt-20">
       <h1 class="max-w-3xl text-4xl font-semibold tracking-[-0.03em] text-text sm:text-5xl">Most opportunities come through people</h1>
       <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted">Communities to join, meetups to attend, open source programmes that pay, and a simple playbook for building a network without being awkward about it.</p>
-      <nav aria-label="On this page" class="mt-8">
-        <ul class="kx-scroll-row">
-          {groups.map((g) => <li class="snap-start"><a href={`#${g.id}`} class="kx-chip"><Icon name={g.icon} class="size-3.5" />{g.short}</a></li>)}
-          <li class="snap-start"><a href="#playbook" class="kx-chip"><Icon name="route" class="size-3.5" />Playbook</a></li>
+      <nav aria-label="What do you want to do?" class="mt-10">
+        <p class="font-heading text-lg font-semibold text-text">What do you want to do?</p>
+        <ul class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
+          {[...groups, { id: 'playbook', short: 'Networking playbook', text: 'Five habits that work, even if you hate networking.', icon: 'route' }].map((g) => (
+            <li><a href={`#${g.id}`} class="kx-pick-tile" data-show={g.id}>
+              <Icon name={g.icon} class="size-5 text-ember" />
+              <span class="mt-3 block font-medium text-text">{g.short}</span>
+              <span class="mt-1 hidden text-sm leading-relaxed text-muted sm:block">{g.text}</span>
+            </a></li>
+          ))}
         </ul>
       </nav>
     </div>
   </section>
 
+  <div data-connect>
   {groups.map((g) => (
-    <section id={g.id} class="mx-auto max-w-6xl px-4 pt-16 sm:px-6" aria-labelledby={`${g.id}-h`}>
+    <section id={g.id} data-cgroup class="mx-auto max-w-6xl scroll-mt-20 px-4 pt-16 sm:px-6" aria-labelledby={`${g.id}-h`}>
       <div class="flex items-start gap-3">
         <span class="mt-1 inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-ember"><Icon name={g.icon} class="size-[18px]" /></span>
         <div>
@@ -47,7 +54,7 @@ const steps = [
     </section>
   ))}
 
-  <section id="playbook" class="mx-auto max-w-6xl px-4 pt-20 sm:px-6" aria-labelledby="playbook-h">
+  <section id="playbook" data-cgroup class="mx-auto max-w-6xl scroll-mt-20 px-4 pt-16 sm:px-6" aria-labelledby="playbook-h">
     <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
       <div class="lg:sticky lg:top-24 lg:self-start">
         <h2 id="playbook-h" class="text-3xl font-semibold tracking-tight text-text">A networking playbook for people who hate networking</h2>
@@ -66,6 +73,7 @@ const steps = [
       </ol>
     </div>
   </section>
+  </div>
 
   <section class="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
     <div class="kx-card flex flex-wrap items-center justify-between gap-6 p-6 sm:p-8">
@@ -77,3 +85,26 @@ const steps = [
     </div>
   </section>
 </Layout>
+
+<script>
+  import { animate, stagger } from 'motion';
+  const root = document.querySelector<HTMLElement>('[data-connect]');
+  if (root) {
+    const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const secs = Array.from(root.querySelectorAll<HTMLElement>('[data-cgroup]'));
+    const tiles = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-show]'));
+    const show = (id: string, scroll: boolean) => {
+      const sec = secs.find((x) => x.id === id);
+      if (!sec) return;
+      secs.forEach((x) => (x.hidden = x !== sec));
+      tiles.forEach((t) => t.setAttribute('aria-current', String(t.dataset.show === id)));
+      history.replaceState(null, '', `#${id}`);
+      if (scroll) sec.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+      if (!calm()) animate(Array.from(sec.querySelectorAll<HTMLElement>('article, li.kx-card, h2')), { opacity: [0, 1], y: [10, 0] }, { delay: stagger(0.04), duration: 0.3 });
+    };
+    secs.forEach((x) => (x.hidden = true));
+    tiles.forEach((t) => t.addEventListener('click', (e) => { e.preventDefault(); show(t.dataset.show!, true); }));
+    const h = location.hash.slice(1);
+    if (h) show(h, false);
+  }
+</script>
