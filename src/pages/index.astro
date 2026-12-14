@@ -1,23 +1,29 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
 import { paths, resources, certifications, roadmaps, LAST_CHECKED, res, host } from '../lib/data';
 import courses from '../data/courses.json';
 
-// One look per destination: emoji plus a soft hue used for its tile and route.
-const LOOK: Record<string, { e: string; hue: string }> = {
-  frontend: { e: '🌐', hue: '#7cc4ff' },
-  backend: { e: '⚙️', hue: '#ff8a5c' },
-  mobile: { e: '📱', hue: '#b9a3ff' },
-  cloud: { e: '☁️', hue: '#8fd8ff' },
-  ai: { e: '🧠', hue: '#ff8fb1' },
-  data: { e: '📊', hue: '#7fd1a2' },
-  dsa: { e: '🎯', hue: '#f2c46d' },
-  security: { e: '🛡️', hue: '#a7e07a' },
+// One look per destination: a line icon (also the particle sculpture's shape) and a hue.
+const LOOK: Record<string, { icon: string; hue: string }> = {
+  frontend: { icon: 'layout-template', hue: '#7cc4ff' },
+  backend: { icon: 'server', hue: '#ff8a5c' },
+  mobile: { icon: 'smartphone', hue: '#b9a3ff' },
+  cloud: { icon: 'cloud', hue: '#8fd8ff' },
+  ai: { icon: 'brain', hue: '#ff8fb1' },
+  data: { icon: 'chart-column', hue: '#7fd1a2' },
+  dsa: { icon: 'binary', hue: '#f2c46d' },
+  security: { icon: 'shield-check', hue: '#a7e07a' },
 };
-const STACK_EMOJI: Record<string, string> = {
-  flutter: '🦋', dotnet: '🟣', react: '⚛️', nodejs: '🟩', python: '🐍',
-  'java-spring': '☕', android: '🤖', 'react-native': '📲', go: '🐹',
-};
+// Raw icon markup, so the browser can draw each icon and turn it into particles
+const iconFiles = import.meta.glob('../icons/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const iconInner = (name: string) =>
+  (iconFiles[`../icons/${name}.svg`] ?? '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/^[\s\S]*?<svg[^>]*>/, '')
+    .replace(/<\/svg>\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 const dests = paths.map((p) => {
   const first = res(p.stages[0].learn[0]);
@@ -27,7 +33,8 @@ const dests = paths.map((p) => {
     role: p.role,
     months: p.months,
     start: p.start,
-    e: LOOK[p.id]?.e ?? '✨',
+    icon: LOOK[p.id]?.icon ?? 'compass',
+    svg: iconInner(LOOK[p.id]?.icon ?? 'compass'),
     hue: LOOK[p.id]?.hue ?? '#ff8a5c',
     stages: p.stages.map((s) => ({ t: s.title, w: s.weeks })),
     first: { name: first.name, url: first.url, host: host(first.url) },
@@ -46,17 +53,17 @@ const indiaCount = resources.filter((r) => r.india).length;
 const communityCount = resources.filter((r) => r.type === 'community' || r.type === 'program').length;
 
 const steps = [
-  { e: '📚', t: 'Learn', d: 'One or two hand-picked courses or docs. Not twenty.' },
-  { e: '🏋️', t: 'Practise', d: 'A place to write code and solve problems right away.' },
-  { e: '🛠️', t: 'Build', d: 'A small, real project that uses what you just learned.' },
-  { e: '🏅', t: 'Prove', d: 'Something you can show: a repo, a demo or a certificate.' },
+  { i: 'book-open', t: 'Learn', d: 'One or two hand-picked courses or docs. Not twenty.' },
+  { i: 'dumbbell', t: 'Practise', d: 'A place to write code and solve problems right away.' },
+  { i: 'wrench', t: 'Build', d: 'A small, real project that uses what you just learned.' },
+  { i: 'trophy', t: 'Prove', d: 'Something you can show: a repo, a demo or a certificate.' },
 ];
 
 const more = [
-  { e: '📦', t: 'All resources', d: `${total} picks, filter by type, cost and language`, href: '/resources/' },
-  { e: '🏆', t: 'Certifications', d: `Which of ${certifications.length} are worth the fee`, href: '/certifications/' },
-  { e: '🤝', t: 'Communities', d: `${communityCount} meetups, programmes and hackathons`, href: '/connect/' },
-  { e: '🇮🇳', t: 'Hindi and India picks', d: `${indiaCount} picks made for learners in India`, href: '/resources/?india=1' },
+  { i: 'search', t: 'All resources', d: `${total} picks, filter by type, cost and language`, href: '/resources/' },
+  { i: 'award', t: 'Certifications', d: `Which of ${certifications.length} are worth the fee`, href: '/certifications/' },
+  { i: 'users', t: 'Communities', d: `${communityCount} meetups, programmes and hackathons`, href: '/connect/' },
+  { i: 'languages', t: 'Hindi and India picks', d: `${indiaCount} picks made for learners in India`, href: '/resources/?india=1' },
 ];
 
 const faqs = [
@@ -78,40 +85,44 @@ const jsonLd = [
   description={`Choose a developer role and get a step-by-step path: what to learn, where to practise, what to build and how to prove it. ${total} hand-picked resources, free, no sign-up.`}
   jsonLd={jsonLd}
 >
-  <!-- Hero: choose a destination on the 3D ring -->
+  <!-- Hero: pick a destination, watch it take shape -->
   <section class="kx-hero relative overflow-hidden" aria-labelledby="hero-h">
     <div class="kx-sky" aria-hidden="true"></div>
-    <div class="relative mx-auto max-w-6xl px-4 pb-16 pt-12 text-center sm:px-6 sm:pt-14">
-      <h1 id="hero-h" class="kx-h1 mx-auto max-w-4xl">Where do you want to be in a year?</h1>
-      <p class="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted">
-        Pick a destination. We will show you the way there, one stage at a time, with only the resources worth your time.
-      </p>
+    <div class="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pb-10 pt-10 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-6 lg:pb-14 lg:pt-14">
+      <div class="order-2 lg:order-1">
+        <h1 id="hero-h" class="kx-h1">Where do you want to be in a year?</h1>
+        <p class="mt-5 max-w-lg text-lg leading-relaxed text-muted">
+          Pick a destination. We will show you the way there, one stage at a time, with only the resources worth your time.
+        </p>
 
-      <div id="kx-orbit" class="kx-orbit" data-default={def.id}>
-        <p id="kx-orbit-label" class="sr-only">Choose a destination</p>
-        <div class="kx-stage">
-          <div class="kx-ring" role="group" aria-labelledby="kx-orbit-label">
-            {dests.map((d, i) => (
-              <button
-                type="button"
+        <ul class="kx-dests mt-8" id="kx-dests" aria-label="Destinations">
+          {dests.map((d, i) => (
+            <li>
+              <a
+                href={`/paths/${d.id}/`}
                 class="kx-dest"
                 style={`--hue:${d.hue}`}
                 data-pick={d.id}
-                data-i={i}
-                aria-pressed={i === 0 ? 'true' : 'false'}
+                aria-current={i === 0 ? 'true' : undefined}
               >
-                <span class="kx-dest-emoji" aria-hidden="true">{d.e}</span>
+                <span class="kx-dest-icon"><Icon name={d.icon} class="size-[18px]" /></span>
                 <span class="kx-dest-name">{d.name}</span>
-              </button>
-            ))}
-          </div>
-          <div class="kx-floor" aria-hidden="true"></div>
-        </div>
-        <p class="kx-hint mt-2 text-sm text-dim">Tap a destination, or use the arrow keys</p>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <!-- Route for the chosen destination -->
-      <div id="kx-route" class="kx-route-card mx-auto mt-4 max-w-3xl text-left" style={`--hue:${def.hue}`} aria-live="polite">
+      <!-- Particle sculpture: decorative, mirrors the chosen destination -->
+      <div class="kx-sculpt order-1 lg:order-2" id="kx-sculpt" style={`--hue:${def.hue}`} aria-hidden="true">
+        <canvas id="kx-canvas"></canvas>
+        <div class="kx-sculpt-label"><span data-f="label">{def.name}</span></div>
+      </div>
+    </div>
+
+    <!-- Route for the chosen destination -->
+    <div class="relative mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+      <div id="kx-route" class="kx-route-card" style={`--hue:${def.hue}`} aria-live="polite">
         <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div>
             <p class="text-sm text-muted">You will become a</p>
@@ -120,7 +131,7 @@ const jsonLd = [
           <p class="text-sm text-muted"><span class="kx-h3 text-text" data-f="months">{def.months}</span> months, part-time</p>
         </div>
 
-        <ol class="kx-track mt-6" data-f="stages">
+        <ol class="kx-track mt-7" data-f="stages">
           {def.stages.map((s, i) => (
             <li class="kx-stop">
               <span class="kx-stop-dot">{i + 1}</span>
@@ -130,7 +141,7 @@ const jsonLd = [
           ))}
         </ol>
 
-        <div class="mt-6 flex flex-col gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="mt-7 flex flex-col gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p class="text-sm text-muted">
             You need: <span class="text-text" data-f="start">{def.start}</span>.
             Start today with <a data-f="first" href={def.first.url} class="text-text underline decoration-line-strong underline-offset-4 hover:decoration-ember">{def.first.name}</a>.
@@ -138,18 +149,18 @@ const jsonLd = [
           <a data-f="open" href={`/paths/${def.id}/`} class="kx-btn kx-btn-primary shrink-0">Open this path</a>
         </div>
       </div>
-      <script type="application/json" id="kx-orbit-data" set:html={JSON.stringify(dests)} />
     </div>
+    <script type="application/json" id="kx-dest-data" set:html={JSON.stringify(dests)} />
   </section>
 
   <!-- How every stage works -->
-  <section class="mx-auto max-w-6xl px-4 py-20 sm:px-6" aria-labelledby="how-h">
+  <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6" aria-labelledby="how-h">
     <h2 id="how-h" class="kx-h2 max-w-2xl">Every stage works the same way</h2>
     <p class="mt-3 max-w-xl text-muted">Four steps, then you move on. No endless playlists.</p>
     <ol class="kx-steps mt-10" id="kx-steps">
       {steps.map((s, i) => (
         <li class="kx-step" style={`--d:${i * 140}ms`}>
-          <span class="kx-step-emoji" aria-hidden="true">{s.e}</span>
+          <span class="kx-step-icon"><Icon name={s.i} class="size-6" /></span>
           <p class="kx-step-title"><span class="sr-only">Step {i + 1}: </span>{s.t}</p>
           <p class="mt-1.5 text-sm leading-relaxed text-muted">{s.d}</p>
         </li>
@@ -158,32 +169,30 @@ const jsonLd = [
   </section>
 
   <!-- Already know your stack -->
-  <section id="courses" class="mx-auto max-w-6xl px-4 pb-20 sm:px-6" aria-labelledby="stack-h">
+  <section id="courses" class="mx-auto max-w-6xl px-4 pb-20 pt-4 sm:px-6" aria-labelledby="stack-h">
     <h2 id="stack-h" class="kx-h2 max-w-2xl">Already know your tech stack?</h2>
     <div class="mt-10 grid gap-5 lg:grid-cols-5">
       <div class="kx-door min-w-0 lg:col-span-3">
-        <p class="text-4xl" aria-hidden="true">🗺️</p>
-        <h3 class="kx-h3 mt-4">Follow a stack roadmap</h3>
+        <span class="kx-door-icon"><Icon name="map" class="size-6" /></span>
+        <h3 class="kx-h3 mt-5">Follow a stack roadmap</h3>
         <p class="mt-2 max-w-md text-muted">Every skill as a checklist, the best place to learn each one, and projects to build.</p>
         <ul class="mt-6 flex flex-wrap gap-2">
           {roadmaps.map((k) => (
-            <li>
-              <a href={`/roadmaps/${k.id}/`} class="kx-stack">
-                <span aria-hidden="true">{STACK_EMOJI[k.id] ?? '🧭'}</span>{k.name}
-              </a>
-            </li>
+            <li><a href={`/roadmaps/${k.id}/`} class="kx-stack">{k.name}</a></li>
           ))}
         </ul>
       </div>
       <div class="kx-door kx-door-warm min-w-0 lg:col-span-2">
-        <p class="text-4xl" aria-hidden="true">🎓</p>
-        <h3 class="kx-h3 mt-4">Take a free Karmatix course</h3>
+        <span class="kx-door-icon kx-door-icon-warm"><Icon name="sparkle" class="size-6" /></span>
+        <h3 class="kx-h3 mt-5">Take a free Karmatix course</h3>
         <p class="mt-2 text-muted">Lessons we wrote ourselves, with hands-on tasks and practice tests.</p>
         <ul class="mt-6 space-y-3">
           {liveCourses.map((c) => (
             <li>
               <a href={c.url} class="kx-course">
-                <span class="text-2xl" aria-hidden="true">{c.id === 'flutter-course' ? '🦋' : '🟣'}</span>
+                <span class="kx-course-mark" style={`--hue:${c.id === 'flutter-course' ? '#5fcbfd' : '#b9a3ff'}`}>
+                  <Icon name={c.id === 'flutter-course' ? 'smartphone' : 'server'} class="size-5" />
+                </span>
                 <span class="min-w-0">
                   <span class="block font-medium text-text">{c.shortTitle}</span>
                   <span class="block text-sm text-muted">{COURSE_LINE[c.id] ?? c.summary}</span>
@@ -203,8 +212,8 @@ const jsonLd = [
       {more.map((m) => (
         <li>
           <a href={m.href} class="kx-more">
-            <span class="text-3xl" aria-hidden="true">{m.e}</span>
-            <span class="mt-3 block font-medium text-text">{m.t}</span>
+            <Icon name={m.i} class="size-6 text-ember-soft" />
+            <span class="mt-4 block font-medium text-text">{m.t}</span>
             <span class="mt-1 block text-sm text-muted">{m.d}</span>
           </a>
         </li>
@@ -234,7 +243,7 @@ const jsonLd = [
   .kx-h1 {
     font-family: var(--font-heading);
     font-weight: 700;
-    font-size: clamp(2.4rem, 5.6vw, 4.4rem);
+    font-size: clamp(2.4rem, 5.2vw, 4.25rem);
     line-height: 1.02;
     letter-spacing: -0.035em;
     color: var(--color-text);
@@ -258,72 +267,49 @@ const jsonLd = [
     color: var(--color-text);
   }
 
-  /* Soft night sky behind the hero, tinted by the chosen destination */
+  /* Night sky tinted by the chosen destination */
   .kx-sky {
-    position: absolute; inset: 0;
-    background:
-      radial-gradient(60% 45% at 50% 58%, color-mix(in oklab, var(--sky, #ff8a5c) 22%, transparent), transparent 70%),
-      radial-gradient(1px 1px at 12% 22%, #fff8 50%, transparent 51%),
-      radial-gradient(1px 1px at 78% 14%, #fff6 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 88% 46%, #fff5 50%, transparent 51%),
-      radial-gradient(1px 1px at 22% 70%, #fff5 50%, transparent 51%),
-      radial-gradient(1px 1px at 64% 30%, #fff4 50%, transparent 51%);
-    transition: background .6s var(--kx-ease);
-    pointer-events: none;
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(45% 50% at 72% 36%, color-mix(in oklab, var(--sky, #7cc4ff) 16%, transparent), transparent 70%);
+    transition: background .8s var(--kx-ease);
   }
 
-  /* Destination ring. Without JS it is a simple wrapping grid. */
-  .kx-orbit { margin-top: 1.5rem; }
-  .kx-stage { position: relative; }
-  .kx-ring {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem;
-    max-width: 40rem; margin: 0 auto;
-  }
-  @media (min-width: 640px) { .kx-ring { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  /* Destinations: a quiet two-column list; the sculpture is the loud part */
+  .kx-dests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; max-width: 34rem; }
   .kx-dest {
-    display: flex; flex-direction: column; align-items: center; gap: .5rem;
-    padding: 1rem .5rem; border-radius: 1.5rem; cursor: pointer;
-    background: linear-gradient(160deg, color-mix(in oklab, var(--hue) 22%, var(--color-surface-2)), var(--color-surface));
-    border: 1px solid color-mix(in oklab, var(--hue) 30%, var(--color-line));
-    box-shadow: 0 1px 0 color-mix(in oklab, white 10%, transparent) inset, 0 18px 40px -22px color-mix(in oklab, var(--hue) 70%, black);
-    color: var(--color-text);
-    transition: border-color .25s var(--kx-ease), box-shadow .25s var(--kx-ease);
+    display: flex; align-items: center; gap: .7rem; min-height: 3.1rem; padding: .45rem .9rem .45rem .5rem;
+    border-radius: 999px; border: 1px solid var(--color-line); color: var(--color-muted);
+    font-size: .92rem; font-weight: 500; line-height: 1.2;
+    transition: border-color .25s var(--kx-ease), background .25s var(--kx-ease), color .25s var(--kx-ease);
   }
-  .kx-dest:focus-visible { outline: 2px solid var(--hue); outline-offset: 4px; }
-  .kx-dest[aria-pressed='true'] {
-    border-color: var(--hue);
-    box-shadow: 0 0 0 1px var(--hue) inset, 0 24px 60px -18px color-mix(in oklab, var(--hue) 85%, black);
+  .kx-dest:hover { border-color: color-mix(in oklab, var(--hue) 55%, var(--color-line)); color: var(--color-text); }
+  .kx-dest:focus-visible { outline: 2px solid var(--hue); outline-offset: 3px; }
+  .kx-dest-icon {
+    flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 999px;
+    color: var(--hue); background: color-mix(in oklab, var(--hue) 13%, transparent);
+    transition: background .25s var(--kx-ease), color .25s var(--kx-ease);
   }
-  .kx-dest-emoji { font-size: 2.6rem; line-height: 1; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .45)); }
-  .kx-dest-name { font-size: .85rem; font-weight: 500; line-height: 1.2; }
+  .kx-dest[aria-current='true'] {
+    color: var(--color-text); border-color: var(--hue);
+    background: color-mix(in oklab, var(--hue) 10%, var(--color-surface));
+  }
+  .kx-dest[aria-current='true'] .kx-dest-icon { background: var(--hue); color: var(--color-ink); }
 
-  /* 3D mode, switched on by the script */
-  .kx-orbit.is-3d .kx-stage { height: clamp(15rem, 27vw, 18rem); perspective: 1200px; }
-  .kx-orbit.is-3d .kx-ring {
-    display: block; position: absolute; inset: 0; max-width: none;
-    transform-style: preserve-3d;
-    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-    transition: transform .5s var(--kx-ease);
+  /* Sculpture */
+  .kx-sculpt { position: relative; aspect-ratio: 1 / 1; width: 100%; max-width: 34rem; margin: 0 auto; }
+  @media (max-width: 1023px) { .kx-sculpt { max-width: 17rem; } }
+  .kx-sculpt canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+  .kx-sculpt::before {
+    content: ""; position: absolute; inset: 12%; border-radius: 999px;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--hue) 20%, transparent), transparent);
+    transition: background .8s var(--kx-ease);
   }
-  .kx-orbit.is-3d .kx-dest {
-    position: absolute; left: 50%; top: 62%;
-    width: 8.5rem; margin-left: -4.25rem; margin-top: -4rem;
-    will-change: transform, opacity;
+  .kx-sculpt-label {
+    position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%);
+    font-family: var(--font-heading); font-weight: 600; font-size: .95rem; letter-spacing: -0.01em;
+    color: color-mix(in oklab, var(--hue) 70%, white); white-space: nowrap;
+    transition: color .6s var(--kx-ease);
   }
-  .kx-orbit.is-3d .kx-dest-emoji { font-size: 3.25rem; }
-  .kx-orbit.is-3d .kx-dest-name { transition: opacity .3s var(--kx-ease); }
-  .kx-orbit.is-3d .kx-dest.is-back .kx-dest-name { opacity: 0; }
-  .kx-floor {
-    display: none;
-  }
-  .kx-orbit.is-3d .kx-floor {
-    display: block; position: absolute; left: 50%; bottom: -4%;
-    width: min(46rem, 92%); height: 5rem; transform: translateX(-50%);
-    background: radial-gradient(closest-side, color-mix(in oklab, var(--sky, #ff8a5c) 30%, transparent), transparent);
-    filter: blur(6px); opacity: .7;
-  }
-  .kx-hint { visibility: hidden; }
-  .kx-orbit.is-3d .kx-hint { visibility: visible; }
 
   /* Route card */
   .kx-route-card {
@@ -332,13 +318,13 @@ const jsonLd = [
     border: 1px solid color-mix(in oklab, var(--hue) 28%, var(--color-line));
     transition: border-color .4s var(--kx-ease), background .4s var(--kx-ease);
   }
-  @media (min-width: 640px) { .kx-route-card { padding: 2rem; } }
+  @media (min-width: 640px) { .kx-route-card { padding: 2rem 2.25rem; } }
   .kx-track { display: grid; gap: .75rem; position: relative; }
   @media (min-width: 640px) {
     .kx-track { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
     .kx-track::before {
-      content: ""; position: absolute; left: 1.1rem; right: 12%; top: 1.1rem; height: 2px;
-      background: linear-gradient(90deg, var(--hue), color-mix(in oklab, var(--hue) 20%, transparent));
+      content: ""; position: absolute; left: 1.1rem; right: calc((100% - 3rem) / 4 - 1.1rem); top: 1.1rem; height: 2px;
+      background: linear-gradient(90deg, var(--hue), color-mix(in oklab, var(--hue) 30%, transparent));
     }
   }
   :global(.kx-stop) { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: .75rem; align-items: center; }
@@ -355,23 +341,22 @@ const jsonLd = [
   :global(.kx-stop-weeks) { font-size: .8rem; color: var(--color-dim); }
 
   /* Steps: one track that lights up once when it scrolls into view */
-  .kx-steps { display: grid; gap: 1rem; position: relative; }
+  .kx-steps { display: grid; gap: 1.25rem; position: relative; }
   @media (min-width: 768px) { .kx-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; } }
-  .kx-step { position: relative; padding-left: 4.75rem; min-height: 3.75rem; }
-  @media (min-width: 768px) { .kx-step { padding-left: 0; padding-top: 4.75rem; } }
-  .kx-step-emoji {
-    position: absolute; top: 0; left: 0; display: grid; place-items: center;
-    width: 3.75rem; height: 3.75rem; border-radius: 1.1rem; font-size: 1.9rem; z-index: 1;
+  .kx-step { position: relative; padding-left: 4.5rem; min-height: 3.5rem; }
+  @media (min-width: 768px) { .kx-step { padding-left: 0; padding-top: 4.5rem; } }
+  .kx-step-icon {
+    position: absolute; top: 0; left: 0; z-index: 1; display: grid; place-items: center;
+    width: 3.5rem; height: 3.5rem; border-radius: 1rem; color: var(--color-ember-soft);
     background: var(--color-surface-2); border: 1px solid var(--color-line);
   }
   .kx-step-title { font-family: var(--font-heading); font-weight: 650; font-size: 1.3rem; color: var(--color-text); }
   @media (min-width: 768px) {
-    .kx-steps::before {
-      content: ""; position: absolute; left: 1.875rem; right: calc((100% - 4.5rem) / 4 - 1.875rem); top: 1.875rem; height: 2px;
-      background: var(--color-line); z-index: 0;
+    .kx-steps::before, .kx-steps::after {
+      content: ""; position: absolute; left: 1.75rem; right: calc((100% - 4.5rem) / 4 - 1.75rem); top: 1.75rem; height: 2px; z-index: 0;
     }
+    .kx-steps::before { background: var(--color-line); }
     .kx-steps::after {
-      content: ""; position: absolute; left: 1.875rem; right: calc((100% - 4.5rem) / 4 - 1.875rem); top: 1.875rem; height: 2px; z-index: 0;
       background: linear-gradient(90deg, var(--color-ember), var(--color-glow));
       transform: scaleX(var(--p, 1)); transform-origin: left;
     }
@@ -381,8 +366,10 @@ const jsonLd = [
   .kx-door { border-radius: 2rem; padding: 1.75rem; background: var(--color-surface); border: 1px solid var(--color-line); }
   @media (min-width: 640px) { .kx-door { padding: 2.25rem; } }
   .kx-door-warm { background: linear-gradient(170deg, color-mix(in oklab, var(--color-ember) 14%, var(--color-surface)), var(--color-surface) 70%); border-color: color-mix(in oklab, var(--color-ember) 30%, var(--color-line)); }
+  .kx-door-icon { display: inline-grid; place-items: center; width: 3rem; height: 3rem; border-radius: .9rem; color: var(--color-text); background: var(--color-surface-3); }
+  .kx-door-icon-warm { color: var(--color-ember-ink); background: var(--color-ember); }
   .kx-stack {
-    display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1rem;
+    display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem;
     border-radius: 999px; border: 1px solid var(--color-line-strong); color: var(--color-text); font-size: .95rem;
     transition: border-color .2s var(--kx-ease), background .2s var(--kx-ease);
   }
@@ -393,6 +380,7 @@ const jsonLd = [
     transition: border-color .2s var(--kx-ease);
   }
   .kx-course:hover { border-color: var(--color-ember); }
+  .kx-course-mark { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .8rem; color: var(--hue); background: color-mix(in oklab, var(--hue) 14%, transparent); }
   .kx-more {
     display: block; height: 100%; padding: 1.4rem; border-radius: 1.4rem;
     border: 1px solid var(--color-line); transition: border-color .2s var(--kx-ease), background .2s var(--kx-ease);
@@ -409,73 +397,194 @@ const jsonLd = [
   @media (prefers-reduced-motion: no-preference) {
     .kx-steps.is-ready::after { --p: 0; }
     .kx-steps.is-ready.is-in::after { --p: 1; transition: transform 1.2s var(--kx-ease); }
-    .kx-steps.is-ready .kx-step-emoji { transform: translateY(10px) scale(.9); opacity: 0; }
-    .kx-steps.is-ready.is-in .kx-step-emoji { transform: none; opacity: 1; transition: transform .6s var(--kx-ease) var(--d), opacity .6s var(--kx-ease) var(--d); }
+    .kx-steps.is-ready .kx-step-icon { transform: translateY(10px) scale(.9); opacity: 0; }
+    .kx-steps.is-ready.is-in .kx-step-icon { transform: none; opacity: 1; transition: transform .6s var(--kx-ease) var(--d), opacity .6s var(--kx-ease) var(--d); }
   }
 </style>
 
 <script>
-  type Dest = { id: string; name: string; role: string; months: string; start: string; e: string; hue: string; stages: { t: string; w: string }[]; first: { name: string; url: string } };
+  type Dest = { id: string; name: string; role: string; months: string; start: string; hue: string; svg: string; stages: { t: string; w: string }[]; first: { name: string; url: string } };
 
-  const orbit = document.getElementById('kx-orbit');
+  const data: Dest[] = JSON.parse(document.getElementById('kx-dest-data')?.textContent || '[]');
+  const list = document.getElementById('kx-dests');
   const route = document.getElementById('kx-route');
-  const data: Dest[] = JSON.parse(document.getElementById('kx-orbit-data')?.textContent || '[]');
+  const sculpt = document.getElementById('kx-sculpt');
+  const canvas = document.getElementById('kx-canvas') as HTMLCanvasElement | null;
   const sky = document.querySelector<HTMLElement>('.kx-sky');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (orbit && route && data.length) {
-    const ring = orbit.querySelector<HTMLElement>('.kx-ring')!;
-    const tiles = Array.from(orbit.querySelectorAll<HTMLButtonElement>('.kx-dest'));
-    const n = tiles.length;
-    const step = (Math.PI * 2) / n;
+  /* ---------- Particle sculpture ---------- */
+  const COUNT = window.innerWidth < 640 ? 1100 : 1700;
+  const SAMPLE = 120; // icon is rasterised at this size, then sampled
+
+  type P = { x: number; y: number; z: number; vx: number; vy: number; vz: number; tx: number; ty: number; tz: number; s: number; tw: number };
+  const parts: P[] = [];
+  const shapes: Record<string, Float32Array> = {};
+  let hue = data[0]?.hue || '#7cc4ff';
+  let rgb = [124, 196, 255];
+
+  const toRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+  // Draw an icon on a small canvas and collect points along its strokes
+  const shapeFor = (d: Dest): Promise<Float32Array> =>
+    new Promise((resolve) => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${SAMPLE}" height="${SAMPLE}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d.svg}</svg>`;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = c.height = SAMPLE;
+        const g = c.getContext('2d', { willReadFrequently: true })!;
+        g.drawImage(img, 0, 0, SAMPLE, SAMPLE);
+        const px = g.getImageData(0, 0, SAMPLE, SAMPLE).data;
+        const pts: number[] = [];
+        for (let y = 0; y < SAMPLE; y++)
+          for (let x = 0; x < SAMPLE; x++) if (px[(y * SAMPLE + x) * 4 + 3] > 90) pts.push(x / SAMPLE - 0.5, y / SAMPLE - 0.5);
+        const out = new Float32Array(COUNT * 3);
+        const n = pts.length / 2;
+        for (let i = 0; i < COUNT; i++) {
+          const k = n ? Math.floor(Math.random() * n) * 2 : 0;
+          // Thin slab in depth so the shape reads as a solid object when it turns
+          out[i * 3] = (pts[k] ?? 0) + (Math.random() - 0.5) * 0.006;
+          out[i * 3 + 1] = (pts[k + 1] ?? 0) + (Math.random() - 0.5) * 0.006;
+          out[i * 3 + 2] = (Math.random() - 0.5) * 0.12;
+        }
+        resolve(out);
+      };
+      img.onerror = () => resolve(new Float32Array(COUNT * 3));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+
+  let current = data[0]?.id;
+  const setTargets = (id: string, burst: boolean) => {
+    const sh = shapes[id];
+    if (!sh) return;
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      p.tx = sh[i * 3]; p.ty = sh[i * 3 + 1]; p.tz = sh[i * 3 + 2];
+      if (burst && !reduce) {
+        // Fling outward a little so the new shape assembles from a cloud
+        p.vx += (Math.random() - 0.5) * 0.05 + p.x * 0.06;
+        p.vy += (Math.random() - 0.5) * 0.05 + p.y * 0.06;
+        p.vz += (Math.random() - 0.5) * 0.08;
+      }
+      if (reduce) { p.x = p.tx; p.y = p.ty; p.z = p.tz; }
+    }
+  };
+
+  if (canvas && sculpt && data.length) {
+    const g = canvas.getContext('2d')!;
+    let W = 0, H = 0, DPR = 1;
+    const size = () => {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = sculpt.clientWidth; H = sculpt.clientHeight;
+      canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    };
+    size();
+    window.addEventListener('resize', size);
+
+    for (let i = 0; i < COUNT; i++) {
+      const a = Math.random() * Math.PI * 2, r = 0.6 + Math.random() * 0.5;
+      parts.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, z: (Math.random() - 0.5) * 0.8, vx: 0, vy: 0, vz: 0, tx: 0, ty: 0, tz: 0, s: 0.6 + Math.random() * 0.9, tw: Math.random() * Math.PI * 2 });
+    }
+
+    // Glow sprite, recoloured when the destination changes
+    const sprite = document.createElement('canvas');
+    const paintSprite = () => {
+      sprite.width = sprite.height = 32;
+      const sg = sprite.getContext('2d')!;
+      const grd = sg.createRadialGradient(16, 16, 0, 16, 16, 16);
+      grd.addColorStop(0, 'rgba(255,255,255,1)');
+      grd.addColorStop(0.18, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},.95)`);
+      grd.addColorStop(0.5, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},.25)`);
+      grd.addColorStop(1, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+      sg.fillStyle = grd; sg.fillRect(0, 0, 32, 32);
+    };
+    rgb = toRgb(hue); paintSprite();
+
+    // Pointer: tilt the sculpture and push particles away from the cursor
+    let mx = 0, my = 0, mIn = false, tiltX = 0, tiltY = 0;
+    sculpt.addEventListener('pointermove', (e) => {
+      const r = sculpt.getBoundingClientRect();
+      mx = (e.clientX - r.left) / r.width - 0.5; my = (e.clientY - r.top) / r.height - 0.5; mIn = true;
+    });
+    sculpt.addEventListener('pointerleave', () => { mIn = false; });
+
+    let visible = true;
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(sculpt);
+
+    let t0 = performance.now();
+    const frame = (now: number) => {
+      const dt = Math.min(2, (now - t0) / 16.67); t0 = now;
+      if (visible) {
+        const spin = reduce ? 0 : Math.sin(now / 2600) * 0.55;
+        tiltY += ((mIn ? mx * 0.9 : 0) + spin - tiltY) * 0.05 * dt;
+        tiltX += ((mIn ? -my * 0.6 : 0.12) - tiltX) * 0.05 * dt;
+        const cy = Math.cos(tiltY), sy = Math.sin(tiltY), cx = Math.cos(tiltX), sx = Math.sin(tiltX);
+        const scale = Math.min(W, H) * 0.78, cxp = W / 2, cyp = H * 0.47, persp = 2.2;
+
+        g.setTransform(DPR, 0, 0, DPR, 0, 0);
+        g.clearRect(0, 0, W, H);
+        g.globalCompositeOperation = 'lighter';
+        for (const p of parts) {
+          if (!reduce) {
+            // Spring toward the target with damping
+            p.vx += (p.tx - p.x) * 0.018 * dt; p.vy += (p.ty - p.y) * 0.018 * dt; p.vz += (p.tz - p.z) * 0.018 * dt;
+            // Breathing drift
+            p.tw += 0.03 * dt;
+            p.vx += Math.cos(p.tw) * 0.00012; p.vy += Math.sin(p.tw * 1.3) * 0.00012;
+            // Cursor pushes particles away
+            if (mIn) {
+              const dx = p.x - mx * 1.15, dy = p.y - my * 1.15, d2 = dx * dx + dy * dy;
+              if (d2 < 0.02) { const f = (0.02 - d2) * 0.35; p.vx += dx * f * 8; p.vy += dy * f * 8; }
+            }
+            p.vx *= 0.86; p.vy *= 0.86; p.vz *= 0.86;
+            p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+          }
+          // Rotate, then project with simple perspective
+          const x1 = p.x * cy + p.z * sy, z1 = -p.x * sy + p.z * cy;
+          const y2 = p.y * cx - z1 * sx, z2 = p.y * sx + z1 * cx;
+          const k = persp / (persp - z2);
+          const sxp = cxp + x1 * scale * k, syp = cyp + y2 * scale * k;
+          const sz = (2.2 + p.s * 2.2) * k * (W < 400 ? 0.85 : 1);
+          g.globalAlpha = Math.max(0.15, Math.min(1, 0.55 + z2 * 1.6));
+          g.drawImage(sprite, sxp - sz, syp - sz, sz * 2, sz * 2);
+        }
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = 'source-over';
+      }
+      if (!reduce) requestAnimationFrame(frame);
+    };
+
+    // Build all shapes, then start with the first destination
+    Promise.all(data.map((d) => shapeFor(d).then((s) => { shapes[d.id] = s; }))).then(() => {
+      setTargets(current, false);
+      requestAnimationFrame(frame);
+      if (reduce) requestAnimationFrame(frame);
+    });
+
+    (window as any).__kxSculpt = {
+      morph: (d: Dest) => {
+        current = d.id; hue = d.hue; rgb = toRgb(hue); paintSprite(); setTargets(d.id, true);
+        if (reduce) requestAnimationFrame(frame);
+      },
+    };
+  }
+
+  /* ---------- Destination picker ---------- */
+  if (list && route && data.length) {
+    const links = Array.from(list.querySelectorAll<HTMLAnchorElement>('[data-pick]'));
     const f = (k: string) => route.querySelector<HTMLElement>(`[data-f="${k}"]`)!;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+    const label = sculpt?.querySelector<HTMLElement>('[data-f="label"]');
 
-    let selected = 0;
-    let angle = 0;          // current ring rotation (radians)
-    let target: number | null = null;
-    let idle = !reduce;     // drift slowly until the person picks something
-    let radiusX = 300;
-    let radiusZ = 220;
-
-    const layout = () => {
-      const w = orbit.clientWidth;
-      radiusX = Math.min(400, Math.max(140, w * 0.38));
-      radiusZ = radiusX * 0.5;
-    };
-
-    const draw = () => {
-      tiles.forEach((tile, i) => {
-        const a = i * step + angle;
-        const x = Math.sin(a) * radiusX;
-        const z = Math.cos(a) * radiusZ;
-        const depth = (Math.cos(a) + 1) / 2; // 1 at the front, 0 at the back
-        // Camera sits slightly above the ring: tiles further back sit higher and smaller
-        const y = (1 - depth) * -92;
-        const s = 0.56 + depth * 0.46;
-        tile.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) scale(${s.toFixed(3)})`;
-        tile.style.opacity = (0.35 + depth * 0.65).toFixed(3);
-        tile.style.zIndex = String(Math.round(depth * 100));
-        tile.style.filter = depth < 0.35 ? 'blur(1px) saturate(.7)' : '';
-        tile.classList.toggle('is-back', depth < 0.45);
-      });
-    };
-
-    const show = (i: number, opts: { focus?: boolean } = {}) => {
-      selected = (i + n) % n;
-      const d = data[selected];
-      tiles.forEach((t, j) => t.setAttribute('aria-pressed', String(j === selected)));
-      // Bring the chosen tile to the front along the shortest way round
-      const want = -selected * step;
-      let delta = (want - angle) % (Math.PI * 2);
-      if (delta > Math.PI) delta -= Math.PI * 2;
-      if (delta < -Math.PI) delta += Math.PI * 2;
-      target = angle + delta;
-      idle = false;
-      if (reduce) { angle = target; target = null; draw(); }
-
+    const show = (id: string) => {
+      const d = data.find((x) => x.id === id);
+      if (!d) return;
+      links.forEach((l) => (l.dataset.pick === id ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
       route.style.setProperty('--hue', d.hue);
+      sculpt?.style.setProperty('--hue', d.hue);
       sky?.style.setProperty('--sky', d.hue);
+      if (label) label.textContent = d.name;
       f('role').textContent = d.role;
       f('months').textContent = d.months;
       f('start').textContent = d.start;
@@ -486,62 +595,23 @@ const jsonLd = [
       first.textContent = d.first.name;
       first.href = d.first.url;
       (f('open') as HTMLAnchorElement).href = `/paths/${d.id}/`;
-      if (!reduce) route.animate([{ opacity: 0.4, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
-      if (opts.focus) tiles[selected].focus({ preventScroll: true });
+      if (!reduce) route.animate([{ opacity: 0.5, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      (window as any).__kxSculpt?.morph(d);
     };
 
-    tiles.forEach((t, i) => t.addEventListener('click', () => show(i)));
-    ring.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); show(selected + 1, { focus: true }); }
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); show(selected - 1, { focus: true }); }
-    });
-
-    // Switch on the 3D ring only where there is room for it
-    const wide = window.matchMedia('(min-width: 640px)');
-    const enable3d = () => {
-      orbit.classList.toggle('is-3d', wide.matches);
-      if (!wide.matches) tiles.forEach((t) => { t.style.transform = ''; t.style.opacity = ''; t.style.zIndex = ''; t.style.filter = ''; });
-      else { layout(); draw(); }
-    };
-    wide.addEventListener('change', enable3d);
-    window.addEventListener('resize', () => { if (wide.matches) { layout(); draw(); } });
-    enable3d();
+    // Links work without JavaScript; with it, a click previews the path first
+    links.forEach((l) =>
+      l.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        if (l.getAttribute('aria-current') === 'true') return; // second click opens the path
+        e.preventDefault();
+        show(l.dataset.pick!);
+      }),
+    );
     sky?.style.setProperty('--sky', data[0].hue);
-
-    // Gentle tilt that follows the pointer
-    if (!reduce) {
-      orbit.addEventListener('pointermove', (e) => {
-        const r = orbit.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width - 0.5;
-        const py = (e.clientY - r.top) / r.height - 0.5;
-        ring.style.setProperty('--tilt-y', `${(px * 10).toFixed(2)}deg`);
-        ring.style.setProperty('--tilt-x', `${(-py * 8).toFixed(2)}deg`);
-      });
-      orbit.addEventListener('pointerleave', () => { ring.style.setProperty('--tilt-x', '0deg'); ring.style.setProperty('--tilt-y', '0deg'); });
-      orbit.addEventListener('pointerenter', () => { idle = false; });
-    }
-
-    // Animation loop: slow drift while idle, eased swing to the chosen tile, paused when off screen
-    let visible = true;
-    new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(orbit);
-    const tick = () => {
-      if (visible && orbit.classList.contains('is-3d')) {
-        if (target !== null) {
-          angle += (target - angle) * 0.12;
-          if (Math.abs(target - angle) < 0.001) { angle = target; target = null; }
-          draw();
-        } else if (idle) {
-          // Sway gently around the chosen destination so it stays in front
-          angle = -selected * step + Math.sin(performance.now() / 2200) * 0.07;
-          draw();
-        }
-      }
-      requestAnimationFrame(tick);
-    };
-    if (!reduce) requestAnimationFrame(tick);
   }
 
-  // Steps track lights up once
+  /* ---------- Steps track lights up once ---------- */
   const steps = document.getElementById('kx-steps');
   if (steps && 'IntersectionObserver' in window) {
     steps.classList.add('is-ready');
