@@ -1,337 +1,553 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Icon from '../components/Icon.astro';
-import PathCard from '../components/PathCard.astro';
-import ResourceCard from '../components/ResourceCard.astro';
-import { paths, resources, certifications, roadmaps, TYPES, TYPE_ORDER, VERDICT, LAST_CHECKED, res, host } from '../lib/data';
-import RoadmapCard from '../components/RoadmapCard.astro';
+import { paths, resources, certifications, roadmaps, LAST_CHECKED, res, host } from '../lib/data';
 import courses from '../data/courses.json';
 
+// One look per destination: emoji plus a soft hue used for its tile and route.
+const LOOK: Record<string, { e: string; hue: string }> = {
+  frontend: { e: '🌐', hue: '#7cc4ff' },
+  backend: { e: '⚙️', hue: '#ff8a5c' },
+  mobile: { e: '📱', hue: '#b9a3ff' },
+  cloud: { e: '☁️', hue: '#8fd8ff' },
+  ai: { e: '🧠', hue: '#ff8fb1' },
+  data: { e: '📊', hue: '#7fd1a2' },
+  dsa: { e: '🎯', hue: '#f2c46d' },
+  security: { e: '🛡️', hue: '#a7e07a' },
+};
+const STACK_EMOJI: Record<string, string> = {
+  flutter: '🦋', dotnet: '🟣', react: '⚛️', nodejs: '🟩', python: '🐍',
+  'java-spring': '☕', android: '🤖', 'react-native': '📲', go: '🐹',
+};
+
+const dests = paths.map((p) => {
+  const first = res(p.stages[0].learn[0]);
+  return {
+    id: p.id,
+    name: p.name,
+    role: p.role,
+    months: p.months,
+    start: p.start,
+    e: LOOK[p.id]?.e ?? '✨',
+    hue: LOOK[p.id]?.hue ?? '#ff8a5c',
+    stages: p.stages.map((s) => ({ t: s.title, w: s.weeks })),
+    first: { name: first.name, url: first.url, host: host(first.url) },
+  };
+});
+const def = dests[0];
+
 const liveCourses = courses.filter((c) => c.status === 'live');
+const COURSE_LINE: Record<string, string> = {
+  'dotnet-academy': 'How .NET works, from the runtime to shipping services',
+  'flutter-course': 'How Flutter works, from the engine to the app stores',
+};
 const total = resources.length;
 const freeCount = resources.filter((r) => r.cost === 'free').length;
 const indiaCount = resources.filter((r) => r.india).length;
-const typeCounts = Object.fromEntries(TYPE_ORDER.map((t) => [t, resources.filter((r) => r.type === t).length]));
+const communityCount = resources.filter((r) => r.type === 'community' || r.type === 'program').length;
 
-// Data for the hero picker (kept small: titles, weeks and the first step only)
-const picker = paths.map((p) => {
-  const first = res(p.stages[0].learn[0]);
-  return {
-    id: p.id, name: p.name, role: p.role, months: p.months, start: p.start,
-    stages: p.stages.map((s) => ({ t: s.title, w: s.weeks })),
-    first: { name: first.name, url: first.url, tip: first.tip, host: host(first.url) },
-  };
-});
-const def = picker[0];
+const steps = [
+  { e: '📚', t: 'Learn', d: 'One or two hand-picked courses or docs. Not twenty.' },
+  { e: '🏋️', t: 'Practise', d: 'A place to write code and solve problems right away.' },
+  { e: '🛠️', t: 'Build', d: 'A small, real project that uses what you just learned.' },
+  { e: '🏅', t: 'Prove', d: 'Something you can show: a repo, a demo or a certificate.' },
+];
 
-// Anatomy example: backend stage 2
-const ex = paths.find((p) => p.id === 'backend')!.stages[1];
-
-const worth = certifications.filter((c) => c.verdict === 'worth').slice(0, 4);
-const connectPicks = ['gdg', 'foss-united', 'devfolio', 'gsoc', 'r-developersindia', 'aws-user-groups', 'mlh', 'hasgeek'].map(res);
-const hindiPicks = ['chai-aur-code', 'striver-a2z', 'campusx', 'namaste-js'].map(res);
+const more = [
+  { e: '📦', t: 'All resources', d: `${total} picks, filter by type, cost and language`, href: '/resources/' },
+  { e: '🏆', t: 'Certifications', d: `Which of ${certifications.length} are worth the fee`, href: '/certifications/' },
+  { e: '🤝', t: 'Communities', d: `${communityCount} meetups, programmes and hackathons`, href: '/connect/' },
+  { e: '🇮🇳', t: 'Hindi and India picks', d: `${indiaCount} picks made for learners in India`, href: '/resources/?india=1' },
+];
 
 const faqs = [
-  { q: 'Is this a course?', a: 'No. Karmatix Learn does not teach topics again. It points you to the best existing courses, practice platforms, tools and communities, in the order that works, and tells you exactly how to use each one.' },
-  { q: 'Is it free?', a: `Yes. There is no sign-up and no paywall. ${freeCount} of the ${total} picks are completely free, and paid picks are marked clearly with what you are paying for. Separately, Karmatix runs optional paid guided cohorts with instructor mentorship; nothing on this site requires one.` },
-  { q: 'Do you earn money from these links?', a: 'No. There are no affiliate or sponsored links. If that ever changes, the link will be labelled. We are funded by donations on Ko-fi and by Karmatix, the software studio behind this site.' },
-  { q: 'How do you choose resources?', a: 'A pick has to be current, actually used by working developers, and practical, meaning you build or solve something with it. We prefer free and official sources, and we include Hindi creators and Indian programmes where they are the best option.' },
-  { q: 'How often is this updated?', a: `Links and prices are checked regularly. The last full check was on ${LAST_CHECKED}. If a link is broken or a better resource exists, please tell us on GitHub.` },
-  { q: 'Which path should I pick if I am confused?', a: 'If you are a student preparing for placements, start with Placements and DSA alongside one build path. Otherwise pick the role you would enjoy doing every day and finish its first stage before you switch.' },
+  { q: 'Is it free?', a: `Yes. No sign-up and no paywall. ${freeCount} of the ${total} picks are completely free, and paid picks say clearly what you pay for. Karmatix also runs optional paid guided cohorts with a mentor; nothing on this site needs one.` },
+  { q: 'Is this a course?', a: 'Mostly no. Karmatix Learn points you to the best existing courses, practice sites and communities, in the order that works. For Flutter and .NET we also built our own free courses.' },
+  { q: 'I am confused. Which path should I pick?', a: 'Pick the work you would enjoy doing every day and finish its first stage before you switch. If you are a student preparing for placements, do Placements and DSA alongside one build path.' },
+  { q: 'Do you earn money from these links?', a: 'No. There are no affiliate or sponsored links. Karmatix Learn is funded by Karmatix and by donations on Ko-fi.' },
 ];
 
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Karmatix Learn', url: 'https://learn.karmatix.in/', description: 'Hand-picked developer learning paths, resources, certifications and communities.', publisher: { '@type': 'Organization', name: 'Karmatix', url: 'https://karmatix.in' } },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Karmatix Learn', url: 'https://learn.karmatix.in/', description: 'Pick a developer role and get a clear, step-by-step path with hand-picked resources.', publisher: { '@type': 'Organization', name: 'Karmatix', url: 'https://karmatix.in' } },
   { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Learning paths', itemListElement: paths.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: `https://learn.karmatix.in/paths/${p.id}/` })) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
 
 <Layout
-  title="Karmatix Learn | What to learn, where to practise, who to learn with"
-  description={`Stop collecting courses. ${total} hand-picked courses, practice platforms, certifications, YouTube channels, tools and communities, arranged into 8 step-by-step developer paths.`}
+  title="Karmatix Learn | Pick where you want to be, get a clear path there"
+  description={`Choose a developer role and get a step-by-step path: what to learn, where to practise, what to build and how to prove it. ${total} hand-picked resources, free, no sign-up.`}
   jsonLd={jsonLd}
 >
-  <!-- Hero -->
-  <section class="kx-glow relative overflow-hidden border-b border-line">
-    <div class="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14 lg:pb-20 lg:pt-20">
-      <div>
-        <h1 class="text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.035em] text-text sm:text-6xl lg:text-[4.1rem]">
-          Stop collecting courses. <span class="kx-serif text-ember">Start building.</span>
-        </h1>
-        <p class="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted">
-          The best courses, practice sites, certifications, channels, tools and communities, arranged into step-by-step paths. Every pick says why it is here and how to use it.
-        </p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="#paths" class="kx-btn kx-btn-primary">Choose your path</a>
-          <a href="/resources/" class="kx-btn kx-btn-ghost"><span>Browse <span class="num">{total}</span> picks</span></a>
+  <!-- Hero: choose a destination on the 3D ring -->
+  <section class="kx-hero relative overflow-hidden" aria-labelledby="hero-h">
+    <div class="kx-sky" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-6xl px-4 pb-16 pt-12 text-center sm:px-6 sm:pt-14">
+      <h1 id="hero-h" class="kx-h1 mx-auto max-w-4xl">Where do you want to be in a year?</h1>
+      <p class="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted">
+        Pick a destination. We will show you the way there, one stage at a time, with only the resources worth your time.
+      </p>
+
+      <div id="kx-orbit" class="kx-orbit" data-default={def.id}>
+        <p id="kx-orbit-label" class="sr-only">Choose a destination</p>
+        <div class="kx-stage">
+          <div class="kx-ring" role="group" aria-labelledby="kx-orbit-label">
+            {dests.map((d, i) => (
+              <button
+                type="button"
+                class="kx-dest"
+                style={`--hue:${d.hue}`}
+                data-pick={d.id}
+                data-i={i}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+              >
+                <span class="kx-dest-emoji" aria-hidden="true">{d.e}</span>
+                <span class="kx-dest-name">{d.name}</span>
+              </button>
+            ))}
+          </div>
+          <div class="kx-floor" aria-hidden="true"></div>
         </div>
-        <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-dim">
-          <li class="inline-flex items-center gap-2"><Icon name="check" class="size-4 text-good" />No sign-up</li>
-          <li class="inline-flex items-center gap-2"><Icon name="check" class="size-4 text-good" />No affiliate links</li>
-          <li class="inline-flex items-center gap-2"><Icon name="check" class="size-4 text-good" /><span>Checked <span class="num">{LAST_CHECKED}</span></span></li>
+        <p class="kx-hint mt-2 text-sm text-dim">Tap a destination, or use the arrow keys</p>
+      </div>
+
+      <!-- Route for the chosen destination -->
+      <div id="kx-route" class="kx-route-card mx-auto mt-4 max-w-3xl text-left" style={`--hue:${def.hue}`} aria-live="polite">
+        <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <div>
+            <p class="text-sm text-muted">You will become a</p>
+            <p class="kx-h3 mt-1" data-f="role">{def.role}</p>
+          </div>
+          <p class="text-sm text-muted"><span class="kx-h3 text-text" data-f="months">{def.months}</span> months, part-time</p>
+        </div>
+
+        <ol class="kx-track mt-6" data-f="stages">
+          {def.stages.map((s, i) => (
+            <li class="kx-stop">
+              <span class="kx-stop-dot">{i + 1}</span>
+              <span class="kx-stop-name">{s.t}</span>
+              <span class="kx-stop-weeks">{s.w} weeks</span>
+            </li>
+          ))}
+        </ol>
+
+        <div class="mt-6 flex flex-col gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-sm text-muted">
+            You need: <span class="text-text" data-f="start">{def.start}</span>.
+            Start today with <a data-f="first" href={def.first.url} class="text-text underline decoration-line-strong underline-offset-4 hover:decoration-ember">{def.first.name}</a>.
+          </p>
+          <a data-f="open" href={`/paths/${def.id}/`} class="kx-btn kx-btn-primary shrink-0">Open this path</a>
+        </div>
+      </div>
+      <script type="application/json" id="kx-orbit-data" set:html={JSON.stringify(dests)} />
+    </div>
+  </section>
+
+  <!-- How every stage works -->
+  <section class="mx-auto max-w-6xl px-4 py-20 sm:px-6" aria-labelledby="how-h">
+    <h2 id="how-h" class="kx-h2 max-w-2xl">Every stage works the same way</h2>
+    <p class="mt-3 max-w-xl text-muted">Four steps, then you move on. No endless playlists.</p>
+    <ol class="kx-steps mt-10" id="kx-steps">
+      {steps.map((s, i) => (
+        <li class="kx-step" style={`--d:${i * 140}ms`}>
+          <span class="kx-step-emoji" aria-hidden="true">{s.e}</span>
+          <p class="kx-step-title"><span class="sr-only">Step {i + 1}: </span>{s.t}</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-muted">{s.d}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- Already know your stack -->
+  <section id="courses" class="mx-auto max-w-6xl px-4 pb-20 sm:px-6" aria-labelledby="stack-h">
+    <h2 id="stack-h" class="kx-h2 max-w-2xl">Already know your tech stack?</h2>
+    <div class="mt-10 grid gap-5 lg:grid-cols-5">
+      <div class="kx-door min-w-0 lg:col-span-3">
+        <p class="text-4xl" aria-hidden="true">🗺️</p>
+        <h3 class="kx-h3 mt-4">Follow a stack roadmap</h3>
+        <p class="mt-2 max-w-md text-muted">Every skill as a checklist, the best place to learn each one, and projects to build.</p>
+        <ul class="mt-6 flex flex-wrap gap-2">
+          {roadmaps.map((k) => (
+            <li>
+              <a href={`/roadmaps/${k.id}/`} class="kx-stack">
+                <span aria-hidden="true">{STACK_EMOJI[k.id] ?? '🧭'}</span>{k.name}
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
-
-      <!-- Goal picker -->
-      <div class="kx-card relative p-5 shadow-[0_30px_80px_-40px_rgba(255,100,51,.35)] sm:p-6" id="kx-picker">
-        <p id="kx-picker-label" class="text-sm font-medium text-muted">I want to become a</p>
-        <div class="kx-scroll-row mt-3" role="group" aria-labelledby="kx-picker-label">
-          {picker.map((p, i) => (
-            <button type="button" class="kx-chip snap-start" aria-pressed={i === 0 ? 'true' : 'false'} data-pick={p.id}>{p.name}</button>
+      <div class="kx-door kx-door-warm min-w-0 lg:col-span-2">
+        <p class="text-4xl" aria-hidden="true">🎓</p>
+        <h3 class="kx-h3 mt-4">Take a free Karmatix course</h3>
+        <p class="mt-2 text-muted">Lessons we wrote ourselves, with hands-on tasks and practice tests.</p>
+        <ul class="mt-6 space-y-3">
+          {liveCourses.map((c) => (
+            <li>
+              <a href={c.url} class="kx-course">
+                <span class="text-2xl" aria-hidden="true">{c.id === 'flutter-course' ? '🦋' : '🟣'}</span>
+                <span class="min-w-0">
+                  <span class="block font-medium text-text">{c.shortTitle}</span>
+                  <span class="block text-sm text-muted">{COURSE_LINE[c.id] ?? c.summary}</span>
+                </span>
+              </a>
+            </li>
           ))}
-        </div>
-        <div id="kx-picker-panel" class="mt-5 border-t border-line pt-5" aria-live="polite">
-          <div class="flex items-baseline justify-between gap-3">
-            <p class="text-sm text-dim"><span data-f="role">{def.role}</span></p>
-            <p class="text-sm text-dim"><span class="num text-muted" data-f="months">{def.months}</span> months</p>
-          </div>
-          <ol class="relative mt-4 space-y-3" data-f="stages">
-            {def.stages.map((s, i) => (
-              <li class="flex items-center gap-3">
-                <span class="num inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-line-strong text-xs text-ember">{i + 1}</span>
-                <span class="flex-1 text-[0.95rem] text-text">{s.t}</span>
-                <span class="num text-xs text-dim">{s.w} wk</span>
-              </li>
-            ))}
-          </ol>
-          <div class="mt-5 rounded-xl border border-line bg-surface-2 p-4">
-            <p class="text-sm font-medium text-ember-soft">Do this today</p>
-            <p class="mt-1.5 font-semibold text-text"><a data-f="first" href={def.first.url} class="inline-flex min-h-11 items-center underline decoration-line-strong underline-offset-4 hover:decoration-ember">{def.first.name}</a></p>
-            <p class="mt-1 text-sm leading-relaxed text-muted" data-f="tip">{def.first.tip}</p>
-          </div>
-          <a data-f="open" href={`/paths/${def.id}/`} class="kx-btn kx-btn-primary mt-5 w-full">See the full path<span class="sr-only">: <span data-f="name">{def.name}</span></span></a>
-        </div>
-        <script type="application/json" id="kx-picker-data" set:html={JSON.stringify(picker)} />
+        </ul>
       </div>
     </div>
   </section>
 
-  <!-- Paths -->
-  <section id="paths" class="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
-    <div class="max-w-2xl">
-      <h2 class="text-3xl font-semibold tracking-tight text-text sm:text-4xl">Eight paths you can actually finish</h2>
-      <p class="mt-3 text-muted">Each path is four stages. Every stage tells you what to learn from, where to practise, what to build and how to prove it.</p>
-    </div>
-    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {paths.map((p) => <PathCard p={p} />)}
-    </div>
-  </section>
-
-  <!-- Stack roadmaps -->
-  <section id="roadmaps" class="mx-auto max-w-6xl px-4 pt-24 sm:px-6" aria-labelledby="roadmaps-h">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div class="max-w-2xl">
-        <h2 id="roadmaps-h" class="text-3xl font-semibold tracking-tight text-text sm:text-4xl">Already picked a tech stack?</h2>
-        <p class="mt-3 text-muted">Full roadmaps for {roadmaps.length} stacks: every skill you need as a checklist, the best place to learn each part, projects to build and interview topics.</p>
-      </div>
-      <a href="/roadmaps/" class="kx-btn kx-btn-ghost">All roadmaps</a>
-    </div>
-    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {roadmaps.map((k) => <RoadmapCard k={k} />)}
-    </div>
-  </section>
-
-  <!-- Anatomy of a stage -->
-  <section class="mx-auto max-w-6xl px-4 pt-24 sm:px-6" aria-labelledby="anatomy-h">
-    <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-      <div class="lg:sticky lg:top-24 lg:self-start">
-        <h2 id="anatomy-h" class="text-3xl font-semibold tracking-tight text-text sm:text-4xl">Practical by design</h2>
-        <p class="mt-4 leading-relaxed text-muted">Watching tutorials feels like progress. Building is progress. So every stage ends with something you make and something you can show.</p>
-        <p class="mt-4 text-sm text-dim">Example: Backend developer, stage 2.</p>
-        <a href="/paths/backend/" class="kx-btn kx-btn-ghost mt-6">See the full backend path</a>
-      </div>
-      <div class="kx-card divide-y divide-line">
-        <div class="p-5 sm:p-6">
-          <p class="flex items-center gap-2 text-sm font-semibold text-text"><Icon name="book-open" class="size-4 text-ember" />Learn from</p>
-          <ul class="mt-3 flex flex-wrap gap-2">
-            {ex.learn.map((id) => { const r = res(id); return <li><a href={r.url} class="kx-chip">{r.name}</a></li>; })}
-          </ul>
-          {ex.hint && <p class="mt-3 text-sm text-dim">{ex.hint}</p>}
-        </div>
-        <div class="p-5 sm:p-6">
-          <p class="flex items-center gap-2 text-sm font-semibold text-text"><Icon name="dumbbell" class="size-4 text-ember" />Practise on</p>
-          <ul class="mt-3 flex flex-wrap gap-2">
-            {ex.practise.map((id) => { const r = res(id); return <li><a href={r.url} class="kx-chip">{r.name}</a></li>; })}
-          </ul>
-        </div>
-        <div class="p-5 sm:p-6">
-          <p class="flex items-center gap-2 text-sm font-semibold text-text"><Icon name="wrench" class="size-4 text-ember" />Build this</p>
-          <p class="mt-2 leading-relaxed text-muted">{ex.build}</p>
-        </div>
-        <div class="p-5 sm:p-6">
-          <p class="flex items-center gap-2 text-sm font-semibold text-text"><Icon name="flag" class="size-4 text-ember" />Prove it</p>
-          <p class="mt-2 leading-relaxed text-muted">{ex.prove}</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Browse by kind -->
-  <section class="mx-auto max-w-6xl px-4 pt-24 sm:px-6" aria-labelledby="kinds-h">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div class="max-w-2xl">
-        <h2 id="kinds-h" class="text-3xl font-semibold tracking-tight text-text sm:text-4xl">Or browse everything</h2>
-        <p class="mt-3 text-muted">Filter <span class="num">{total}</span> picks by type, path, cost and language.</p>
-      </div>
-      <a href="/resources/" class="kx-btn kx-btn-ghost">Open the directory</a>
-    </div>
-    <ul class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      {TYPE_ORDER.map((t) => (
+  <!-- Everything else, kept to one row -->
+  <section class="mx-auto max-w-6xl px-4 pb-20 sm:px-6" aria-labelledby="more-h">
+    <h2 id="more-h" class="kx-h2">Looking for something else?</h2>
+    <ul class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {more.map((m) => (
         <li>
-          <a href={`/resources/?type=${t}`} class="kx-card kx-card-link flex min-h-full items-start gap-3 p-4">
-            <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-ember"><Icon name={TYPES[t].icon} class="size-[18px]" /></span>
-            <span class="min-w-0">
-              <span class="block text-sm font-semibold text-text">{TYPES[t].plural}</span>
-              <span class="num block text-xs text-dim">{typeCounts[t]}</span>
-            </span>
+          <a href={m.href} class="kx-more">
+            <span class="text-3xl" aria-hidden="true">{m.e}</span>
+            <span class="mt-3 block font-medium text-text">{m.t}</span>
+            <span class="mt-1 block text-sm text-muted">{m.d}</span>
           </a>
         </li>
       ))}
     </ul>
   </section>
 
-  <!-- Certifications -->
-  <section class="mx-auto max-w-6xl px-4 pt-24 sm:px-6" aria-labelledby="cert-h">
-    <div class="kx-card grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_1.3fr] lg:gap-12">
-      <div>
-        <Icon name="award" class="size-7 text-ember" />
-        <h2 id="cert-h" class="mt-4 text-3xl font-semibold tracking-tight text-text">Which certifications are worth paying for?</h2>
-        <p class="mt-3 leading-relaxed text-muted">An honest verdict on {certifications.length} popular certifications, with the real exam fee, how long it lasts and what to study.</p>
-        <a href="/certifications/" class="kx-btn kx-btn-primary mt-6">Compare certifications</a>
-      </div>
-      <ul class="divide-y divide-line">
-        {worth.map((c) => (
-          <li class="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
-            <div class="min-w-0">
-              <p class="font-medium text-text">{c.name}</p>
-              <p class="text-xs text-dim">{c.provider}</p>
-            </div>
-            <div class="shrink-0 text-right">
-              <p class="num text-sm text-text">{c.fee}</p>
-              <span class="kx-tag kx-tag-free mt-1">{VERDICT[c.verdict].label}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- Connect -->
-  <section class="mx-auto max-w-6xl px-4 pt-24 sm:px-6" aria-labelledby="connect-h">
-    <div class="grid gap-10 lg:grid-cols-2 lg:items-center">
-      <div>
-        <h2 id="connect-h" class="text-3xl font-semibold tracking-tight text-text sm:text-4xl">Learn with people, not alone</h2>
-        <p class="mt-3 max-w-lg leading-relaxed text-muted">Most jobs come through people. Find meetups in your city, open source programmes that pay, hackathons and the forums where Indian developers talk shop.</p>
-        <a href="/connect/" class="kx-btn kx-btn-ghost mt-6">Find your people</a>
-      </div>
-      <ul class="flex flex-wrap gap-2">
-        {connectPicks.map((r) => <li><a href={r.url} class="kx-chip !min-h-11 !px-4 !text-[0.95rem]">{r.name}<Icon name="arrow-up-right" class="size-3.5 text-dim" /></a></li>)}
-      </ul>
-    </div>
-  </section>
-
-  <!-- Made for India -->
-  <section class="mx-auto max-w-6xl px-4 pt-24 sm:px-6" aria-labelledby="india-h">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div class="max-w-2xl">
-        <h2 id="india-h" class="text-3xl font-semibold tracking-tight text-text sm:text-4xl">Hindi creators and Indian programmes included</h2>
-        <p class="mt-3 text-muted"><span class="num">{indiaCount}</span> picks are made in India or matter most here: placement sheets, Hindi channels, NPTEL, Indian hackathons and job boards.</p>
-      </div>
-      <a href="/resources/?india=1" class="kx-btn kx-btn-ghost">See India picks</a>
-    </div>
-    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {hindiPicks.map((r) => <ResourceCard r={r} showTip={false} />)}
-    </div>
-  </section>
-
-  <!-- Karmatix courses (keeps the old #courses anchor working) -->
-  <section id="courses" class="mx-auto max-w-6xl px-4 pt-24 sm:px-6" aria-labelledby="courses-h">
-    <h2 id="courses-h" class="text-3xl font-semibold tracking-tight text-text sm:text-4xl">Free practice by Karmatix</h2>
-    <p class="mt-3 max-w-2xl text-muted">Our Flutter and .NET roadmaps come with practice we built ourselves: mock tests, labs and tested projects.</p>
-    <div class="mt-10 grid gap-4 md:grid-cols-2">
-      {liveCourses.map((c) => (
-        <article class="kx-card kx-card-link group relative overflow-hidden">
-          <picture>
-            <source srcset={c.image.desktopAvif} type="image/avif" />
-            <img src={c.image.desktop} alt={c.image.alt} width="1200" height="750" loading="lazy" decoding="async" class="aspect-[16/9] w-full border-b border-line object-cover object-top opacity-90 transition-opacity group-hover:opacity-100" />
-          </picture>
-          <div class="p-5 sm:p-6">
-            <div class="flex items-start justify-between gap-3">
-              <h3 class="text-lg font-semibold text-text"><a href={c.url} class="kx-stretch rounded-sm">{c.title}</a></h3>
-              <Icon name="arrow-up-right" class="kx-arrow size-5 shrink-0 text-dim" />
-            </div>
-            <p class="mt-2 text-sm leading-relaxed text-muted">{c.summary}</p>
-            <p class="mt-4 flex flex-wrap gap-1.5"><span class="kx-tag kx-tag-free">Free</span><span class="kx-tag">{c.level}</span>{c.ciVerified && <span class="kx-tag">Code tested in CI</span>}</p>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <!-- How we pick + suggest -->
-  <section class="mx-auto max-w-6xl px-4 pt-24 sm:px-6" aria-labelledby="pick-h">
-    <div class="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
-      <div>
-        <h2 id="pick-h" class="text-3xl font-semibold tracking-tight text-text sm:text-4xl">How a resource gets in</h2>
-        <p class="mt-3 leading-relaxed text-muted">Short lists beat long ones. A pick has to pass all four checks, and we remove things that go stale.</p>
-        <a href="https://github.com/Karma-tic/karmatix-learn/issues/new?title=Suggest%20a%20resource" class="kx-btn kx-btn-ghost mt-6">Suggest a resource <Icon name="arrow-up-right" class="size-4" /></a>
-      </div>
-      <ul class="grid gap-3 sm:grid-cols-2">
-        {[
-          { i: 'dumbbell', t: 'You do something', d: 'You build, solve or hack with it. Watching alone does not count.' },
-          { i: 'clock', t: 'It is current', d: 'Maintained and accurate for today. Links and prices are rechecked.' },
-          { i: 'users', t: 'Working developers use it', d: 'Recommended by people who do the job, not by marketing.' },
-          { i: 'heart', t: 'Free first, honest always', d: 'Free and official sources come first. Paid picks say what you pay for.' },
-        ].map((c) => (
-          <li class="kx-card p-5">
-            <Icon name={c.i} class="size-5 text-ember" />
-            <h3 class="mt-3 font-semibold text-text">{c.t}</h3>
-            <p class="mt-1 text-sm leading-relaxed text-muted">{c.d}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section id="faq" class="mx-auto max-w-3xl px-4 pt-24 sm:px-6" aria-labelledby="faq-h">
-    <h2 id="faq-h" class="text-3xl font-semibold tracking-tight text-text sm:text-4xl">Questions</h2>
+  <!-- Questions -->
+  <section id="faq" class="mx-auto max-w-3xl px-4 pb-24 sm:px-6" aria-labelledby="faq-h">
+    <h2 id="faq-h" class="kx-h2">Questions</h2>
     <div class="mt-8 divide-y divide-line border-y border-line">
       {faqs.map((f) => (
-        <details class="group">
-          <summary class="flex min-h-14 items-center justify-between gap-4 py-4 text-left font-medium text-text transition-colors hover:text-ember-soft">
+        <details class="group py-1">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-left font-medium text-text">
             {f.q}
-            <Icon name="chevron-down" class="kx-chevron size-5 shrink-0 text-dim" />
+            <span class="kx-plus" aria-hidden="true"></span>
           </summary>
-          <p class="pb-5 pr-8 leading-relaxed text-muted">{f.a}</p>
+          <p class="pb-5 leading-relaxed text-muted">{f.a}</p>
         </details>
       ))}
     </div>
+    <p class="mt-6 text-sm text-dim">Links last checked {LAST_CHECKED}. No sign-up, no affiliate links.</p>
   </section>
 </Layout>
 
+<style>
+  .kx-h1 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 5.6vw, 4.4rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    color: var(--color-text);
+    text-wrap: balance;
+  }
+  :global(.kx-h2) {
+    font-family: var(--font-heading);
+    font-weight: 650;
+    font-size: clamp(1.75rem, 3.6vw, 2.6rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+    text-wrap: balance;
+  }
+  :global(.kx-h3) {
+    font-family: var(--font-heading);
+    font-weight: 650;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--color-text);
+  }
+
+  /* Soft night sky behind the hero, tinted by the chosen destination */
+  .kx-sky {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(60% 45% at 50% 58%, color-mix(in oklab, var(--sky, #ff8a5c) 22%, transparent), transparent 70%),
+      radial-gradient(1px 1px at 12% 22%, #fff8 50%, transparent 51%),
+      radial-gradient(1px 1px at 78% 14%, #fff6 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 46%, #fff5 50%, transparent 51%),
+      radial-gradient(1px 1px at 22% 70%, #fff5 50%, transparent 51%),
+      radial-gradient(1px 1px at 64% 30%, #fff4 50%, transparent 51%);
+    transition: background .6s var(--kx-ease);
+    pointer-events: none;
+  }
+
+  /* Destination ring. Without JS it is a simple wrapping grid. */
+  .kx-orbit { margin-top: 1.5rem; }
+  .kx-stage { position: relative; }
+  .kx-ring {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem;
+    max-width: 40rem; margin: 0 auto;
+  }
+  @media (min-width: 640px) { .kx-ring { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .kx-dest {
+    display: flex; flex-direction: column; align-items: center; gap: .5rem;
+    padding: 1rem .5rem; border-radius: 1.5rem; cursor: pointer;
+    background: linear-gradient(160deg, color-mix(in oklab, var(--hue) 22%, var(--color-surface-2)), var(--color-surface));
+    border: 1px solid color-mix(in oklab, var(--hue) 30%, var(--color-line));
+    box-shadow: 0 1px 0 color-mix(in oklab, white 10%, transparent) inset, 0 18px 40px -22px color-mix(in oklab, var(--hue) 70%, black);
+    color: var(--color-text);
+    transition: border-color .25s var(--kx-ease), box-shadow .25s var(--kx-ease);
+  }
+  .kx-dest:focus-visible { outline: 2px solid var(--hue); outline-offset: 4px; }
+  .kx-dest[aria-pressed='true'] {
+    border-color: var(--hue);
+    box-shadow: 0 0 0 1px var(--hue) inset, 0 24px 60px -18px color-mix(in oklab, var(--hue) 85%, black);
+  }
+  .kx-dest-emoji { font-size: 2.6rem; line-height: 1; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .45)); }
+  .kx-dest-name { font-size: .85rem; font-weight: 500; line-height: 1.2; }
+
+  /* 3D mode, switched on by the script */
+  .kx-orbit.is-3d .kx-stage { height: clamp(15rem, 27vw, 18rem); perspective: 1200px; }
+  .kx-orbit.is-3d .kx-ring {
+    display: block; position: absolute; inset: 0; max-width: none;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform .5s var(--kx-ease);
+  }
+  .kx-orbit.is-3d .kx-dest {
+    position: absolute; left: 50%; top: 62%;
+    width: 8.5rem; margin-left: -4.25rem; margin-top: -4rem;
+    will-change: transform, opacity;
+  }
+  .kx-orbit.is-3d .kx-dest-emoji { font-size: 3.25rem; }
+  .kx-orbit.is-3d .kx-dest-name { transition: opacity .3s var(--kx-ease); }
+  .kx-orbit.is-3d .kx-dest.is-back .kx-dest-name { opacity: 0; }
+  .kx-floor {
+    display: none;
+  }
+  .kx-orbit.is-3d .kx-floor {
+    display: block; position: absolute; left: 50%; bottom: -4%;
+    width: min(46rem, 92%); height: 5rem; transform: translateX(-50%);
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--sky, #ff8a5c) 30%, transparent), transparent);
+    filter: blur(6px); opacity: .7;
+  }
+  .kx-hint { visibility: hidden; }
+  .kx-orbit.is-3d .kx-hint { visibility: visible; }
+
+  /* Route card */
+  .kx-route-card {
+    border-radius: 1.75rem; padding: 1.5rem;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--hue) 9%, var(--color-surface)), var(--color-surface));
+    border: 1px solid color-mix(in oklab, var(--hue) 28%, var(--color-line));
+    transition: border-color .4s var(--kx-ease), background .4s var(--kx-ease);
+  }
+  @media (min-width: 640px) { .kx-route-card { padding: 2rem; } }
+  .kx-track { display: grid; gap: .75rem; position: relative; }
+  @media (min-width: 640px) {
+    .kx-track { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+    .kx-track::before {
+      content: ""; position: absolute; left: 1.1rem; right: 12%; top: 1.1rem; height: 2px;
+      background: linear-gradient(90deg, var(--hue), color-mix(in oklab, var(--hue) 20%, transparent));
+    }
+  }
+  :global(.kx-stop) { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: .75rem; align-items: center; }
+  @media (min-width: 640px) {
+    :global(.kx-stop) { grid-template-columns: 1fr; row-gap: .35rem; align-content: start; }
+    :global(.kx-stop-dot) { grid-row: auto; margin-bottom: .4rem; }
+  }
+  :global(.kx-stop-dot) {
+    grid-row: span 2; display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 999px;
+    background: var(--color-ink); border: 2px solid var(--hue); color: var(--color-text); font-weight: 600; font-size: .85rem;
+    position: relative; z-index: 1;
+  }
+  :global(.kx-stop-name) { font-weight: 500; color: var(--color-text); line-height: 1.3; }
+  :global(.kx-stop-weeks) { font-size: .8rem; color: var(--color-dim); }
+
+  /* Steps: one track that lights up once when it scrolls into view */
+  .kx-steps { display: grid; gap: 1rem; position: relative; }
+  @media (min-width: 768px) { .kx-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; } }
+  .kx-step { position: relative; padding-left: 4.75rem; min-height: 3.75rem; }
+  @media (min-width: 768px) { .kx-step { padding-left: 0; padding-top: 4.75rem; } }
+  .kx-step-emoji {
+    position: absolute; top: 0; left: 0; display: grid; place-items: center;
+    width: 3.75rem; height: 3.75rem; border-radius: 1.1rem; font-size: 1.9rem; z-index: 1;
+    background: var(--color-surface-2); border: 1px solid var(--color-line);
+  }
+  .kx-step-title { font-family: var(--font-heading); font-weight: 650; font-size: 1.3rem; color: var(--color-text); }
+  @media (min-width: 768px) {
+    .kx-steps::before {
+      content: ""; position: absolute; left: 1.875rem; right: calc((100% - 4.5rem) / 4 - 1.875rem); top: 1.875rem; height: 2px;
+      background: var(--color-line); z-index: 0;
+    }
+    .kx-steps::after {
+      content: ""; position: absolute; left: 1.875rem; right: calc((100% - 4.5rem) / 4 - 1.875rem); top: 1.875rem; height: 2px; z-index: 0;
+      background: linear-gradient(90deg, var(--color-ember), var(--color-glow));
+      transform: scaleX(var(--p, 1)); transform-origin: left;
+    }
+  }
+
+  /* Doors */
+  .kx-door { border-radius: 2rem; padding: 1.75rem; background: var(--color-surface); border: 1px solid var(--color-line); }
+  @media (min-width: 640px) { .kx-door { padding: 2.25rem; } }
+  .kx-door-warm { background: linear-gradient(170deg, color-mix(in oklab, var(--color-ember) 14%, var(--color-surface)), var(--color-surface) 70%); border-color: color-mix(in oklab, var(--color-ember) 30%, var(--color-line)); }
+  .kx-stack {
+    display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1rem;
+    border-radius: 999px; border: 1px solid var(--color-line-strong); color: var(--color-text); font-size: .95rem;
+    transition: border-color .2s var(--kx-ease), background .2s var(--kx-ease);
+  }
+  .kx-stack:hover { border-color: var(--color-ember); background: var(--color-surface-2); }
+  .kx-course {
+    display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem; border-radius: 1.1rem;
+    background: color-mix(in oklab, var(--color-ink) 60%, transparent); border: 1px solid var(--color-line);
+    transition: border-color .2s var(--kx-ease);
+  }
+  .kx-course:hover { border-color: var(--color-ember); }
+  .kx-more {
+    display: block; height: 100%; padding: 1.4rem; border-radius: 1.4rem;
+    border: 1px solid var(--color-line); transition: border-color .2s var(--kx-ease), background .2s var(--kx-ease);
+  }
+  .kx-more:hover { border-color: var(--color-line-strong); background: var(--color-surface); }
+  .kx-stack:focus-visible, .kx-course:focus-visible, .kx-more:focus-visible { outline: 2px solid var(--color-ember); outline-offset: 3px; }
+
+  /* FAQ plus sign */
+  .kx-plus { position: relative; width: 1rem; height: 1rem; flex: none; }
+  .kx-plus::before, .kx-plus::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--color-muted); border-radius: 2px; transition: transform .25s var(--kx-ease); }
+  .kx-plus::after { transform: rotate(90deg); }
+  details[open] .kx-plus::after { transform: rotate(0deg); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .kx-steps.is-ready::after { --p: 0; }
+    .kx-steps.is-ready.is-in::after { --p: 1; transition: transform 1.2s var(--kx-ease); }
+    .kx-steps.is-ready .kx-step-emoji { transform: translateY(10px) scale(.9); opacity: 0; }
+    .kx-steps.is-ready.is-in .kx-step-emoji { transform: none; opacity: 1; transition: transform .6s var(--kx-ease) var(--d), opacity .6s var(--kx-ease) var(--d); }
+  }
+</style>
+
 <script>
-  const root = document.getElementById('kx-picker');
-  const data = JSON.parse(document.getElementById('kx-picker-data')?.textContent || '[]');
-  if (root && data.length) {
-    const panel = root.querySelector('#kx-picker-panel') as HTMLElement;
-    const f = (k: string) => panel.querySelector(`[data-f="${k}"]`) as HTMLElement;
+  type Dest = { id: string; name: string; role: string; months: string; start: string; e: string; hue: string; stages: { t: string; w: string }[]; first: { name: string; url: string } };
+
+  const orbit = document.getElementById('kx-orbit');
+  const route = document.getElementById('kx-route');
+  const data: Dest[] = JSON.parse(document.getElementById('kx-orbit-data')?.textContent || '[]');
+  const sky = document.querySelector<HTMLElement>('.kx-sky');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (orbit && route && data.length) {
+    const ring = orbit.querySelector<HTMLElement>('.kx-ring')!;
+    const tiles = Array.from(orbit.querySelectorAll<HTMLButtonElement>('.kx-dest'));
+    const n = tiles.length;
+    const step = (Math.PI * 2) / n;
+    const f = (k: string) => route.querySelector<HTMLElement>(`[data-f="${k}"]`)!;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
-    const show = (id: string) => {
-      const p = data.find((x: any) => x.id === id);
-      if (!p) return;
-      root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === id)));
-      f('role').textContent = p.role;
-      f('months').textContent = p.months;
-      f('stages').innerHTML = p.stages.map((s: any, i: number) => `<li class="flex items-center gap-3"><span class="num inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-line-strong text-xs text-ember">${i + 1}</span><span class="flex-1 text-[0.95rem] text-text">${esc(s.t)}</span><span class="num text-xs text-dim">${esc(s.w)} wk</span></li>`).join('');
-      const first = f('first') as HTMLAnchorElement;
-      first.textContent = p.first.name; first.href = p.first.url;
-      f('tip').textContent = p.first.tip;
-      (f('open') as HTMLAnchorElement).href = `/paths/${p.id}/`;
-      f('name').textContent = p.name;
-      panel.classList.remove('kx-swap'); void panel.offsetWidth; panel.classList.add('kx-swap');
+
+    let selected = 0;
+    let angle = 0;          // current ring rotation (radians)
+    let target: number | null = null;
+    let idle = !reduce;     // drift slowly until the person picks something
+    let radiusX = 300;
+    let radiusZ = 220;
+
+    const layout = () => {
+      const w = orbit.clientWidth;
+      radiusX = Math.min(400, Math.max(140, w * 0.38));
+      radiusZ = radiusX * 0.5;
     };
-    root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => show(b.dataset.pick!)));
+
+    const draw = () => {
+      tiles.forEach((tile, i) => {
+        const a = i * step + angle;
+        const x = Math.sin(a) * radiusX;
+        const z = Math.cos(a) * radiusZ;
+        const depth = (Math.cos(a) + 1) / 2; // 1 at the front, 0 at the back
+        // Camera sits slightly above the ring: tiles further back sit higher and smaller
+        const y = (1 - depth) * -92;
+        const s = 0.56 + depth * 0.46;
+        tile.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) scale(${s.toFixed(3)})`;
+        tile.style.opacity = (0.35 + depth * 0.65).toFixed(3);
+        tile.style.zIndex = String(Math.round(depth * 100));
+        tile.style.filter = depth < 0.35 ? 'blur(1px) saturate(.7)' : '';
+        tile.classList.toggle('is-back', depth < 0.45);
+      });
+    };
+
+    const show = (i: number, opts: { focus?: boolean } = {}) => {
+      selected = (i + n) % n;
+      const d = data[selected];
+      tiles.forEach((t, j) => t.setAttribute('aria-pressed', String(j === selected)));
+      // Bring the chosen tile to the front along the shortest way round
+      const want = -selected * step;
+      let delta = (want - angle) % (Math.PI * 2);
+      if (delta > Math.PI) delta -= Math.PI * 2;
+      if (delta < -Math.PI) delta += Math.PI * 2;
+      target = angle + delta;
+      idle = false;
+      if (reduce) { angle = target; target = null; draw(); }
+
+      route.style.setProperty('--hue', d.hue);
+      sky?.style.setProperty('--sky', d.hue);
+      f('role').textContent = d.role;
+      f('months').textContent = d.months;
+      f('start').textContent = d.start;
+      f('stages').innerHTML = d.stages
+        .map((s, k) => `<li class="kx-stop"><span class="kx-stop-dot">${k + 1}</span><span class="kx-stop-name">${esc(s.t)}</span><span class="kx-stop-weeks">${esc(s.w)} weeks</span></li>`)
+        .join('');
+      const first = f('first') as HTMLAnchorElement;
+      first.textContent = d.first.name;
+      first.href = d.first.url;
+      (f('open') as HTMLAnchorElement).href = `/paths/${d.id}/`;
+      if (!reduce) route.animate([{ opacity: 0.4, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      if (opts.focus) tiles[selected].focus({ preventScroll: true });
+    };
+
+    tiles.forEach((t, i) => t.addEventListener('click', () => show(i)));
+    ring.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); show(selected + 1, { focus: true }); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); show(selected - 1, { focus: true }); }
+    });
+
+    // Switch on the 3D ring only where there is room for it
+    const wide = window.matchMedia('(min-width: 640px)');
+    const enable3d = () => {
+      orbit.classList.toggle('is-3d', wide.matches);
+      if (!wide.matches) tiles.forEach((t) => { t.style.transform = ''; t.style.opacity = ''; t.style.zIndex = ''; t.style.filter = ''; });
+      else { layout(); draw(); }
+    };
+    wide.addEventListener('change', enable3d);
+    window.addEventListener('resize', () => { if (wide.matches) { layout(); draw(); } });
+    enable3d();
+    sky?.style.setProperty('--sky', data[0].hue);
+
+    // Gentle tilt that follows the pointer
+    if (!reduce) {
+      orbit.addEventListener('pointermove', (e) => {
+        const r = orbit.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        ring.style.setProperty('--tilt-y', `${(px * 10).toFixed(2)}deg`);
+        ring.style.setProperty('--tilt-x', `${(-py * 8).toFixed(2)}deg`);
+      });
+      orbit.addEventListener('pointerleave', () => { ring.style.setProperty('--tilt-x', '0deg'); ring.style.setProperty('--tilt-y', '0deg'); });
+      orbit.addEventListener('pointerenter', () => { idle = false; });
+    }
+
+    // Animation loop: slow drift while idle, eased swing to the chosen tile, paused when off screen
+    let visible = true;
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(orbit);
+    const tick = () => {
+      if (visible && orbit.classList.contains('is-3d')) {
+        if (target !== null) {
+          angle += (target - angle) * 0.12;
+          if (Math.abs(target - angle) < 0.001) { angle = target; target = null; }
+          draw();
+        } else if (idle) {
+          // Sway gently around the chosen destination so it stays in front
+          angle = -selected * step + Math.sin(performance.now() / 2200) * 0.07;
+          draw();
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    if (!reduce) requestAnimationFrame(tick);
+  }
+
+  // Steps track lights up once
+  const steps = document.getElementById('kx-steps');
+  if (steps && 'IntersectionObserver' in window) {
+    steps.classList.add('is-ready');
+    const io = new IntersectionObserver(([en]) => {
+      if (en.isIntersecting) { steps.classList.add('is-in'); io.disconnect(); }
+    }, { threshold: 0.4 });
+    io.observe(steps);
   }
 </script>
