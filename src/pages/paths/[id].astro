@@ -1,4 +1,5 @@
 ---
+import AiCourse from '../../components/AiCourse.astro';
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
 import Journey from '../../components/Journey.astro';
@@ -18,11 +19,11 @@ const hue = hueOf(p.id);
 const tone = (v: string) => (v === 'worth' ? 'kx-tag-free' : v === 'only' ? 'kx-tag-paid' : '');
 const links = (ids: string[]) => ids.map((rid) => { const r = res(rid); return { title: r.name, sub: r.why, href: r.url, badge: r.lang !== 'en' ? 'Hindi' : undefined }; });
 const kit: KitGroup[] = [
-  { key: 'tools', label: 'Tools', icon: 'wrench', intro: 'Set these up before stage 1.', items: links(p.tools) },
+  { key: 'tools', label: 'Tools', icon: 'wrench', intro: p.id === 'ai' ? 'Optional setup for the builder levels.' : 'Set these up before stage 1.', items: links(p.tools) },
   { key: 'channels', label: 'Channels', icon: 'circle-play', items: links(p.channels) },
   { key: 'communities', label: 'Communities', icon: 'users', items: links(p.communities) },
   { key: 'certs', label: 'Certifications', icon: 'award', intro: 'Optional. Projects matter more, but these open a few doors.', items: p.certs.map((cid) => { const c = cert(cid); return { title: c.name, sub: c.fee, href: `/certifications/#${c.id}`, tag: VERDICT[c.verdict].label, tone: tone(c.verdict) }; }) },
-  { key: 'jobs', label: 'Where to apply', icon: 'briefcase', intro: 'Start applying once stage 3 is done.', items: links(p.jobs) },
+  { key: 'jobs', label: 'Where to apply', icon: 'briefcase', intro: p.id === 'ai' ? 'Bring your project and evaluation report.' : 'Start applying once stage 3 is done.', items: links(p.jobs) },
 ];
 
 const url = `https://learn.karmatix.in/paths/${p.id}/`;
@@ -38,6 +39,7 @@ const jsonLd = [{
 }];
 ---
 <Layout title={`${p.name} path: what to learn, practise and build | Karmatix Learn`} description={`${p.summary} ${p.stages.length} practical stages with the best free courses, practice sites, projects, certifications and communities.`} canonical={url} jsonLd={jsonLd} current="paths">
+  {p.id === "ai" ? <AiCourse stages={p.stages} /> : <>
   <section class="kx-detail-hero border-b border-line" style={`--hue:${hue}`}>
     <div class="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pt-12">
       <nav aria-label="Breadcrumb" class="text-sm text-dim"><a href="/paths/" class="inline-flex min-h-9 items-center hover:text-text">Paths</a> <span aria-hidden="true">/</span> <span class="text-muted">{p.name}</span></nav>
@@ -64,6 +66,7 @@ const jsonLd = [{
     <Journey id={`path-${p.id}`} name={p.name} stages={p.stages} hue={hue} />
   </div>
 
+  </>}
   <div class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
     <Kit id={`path-${p.id}`} groups={kit} hue={hue} heading="Your kit for this path" foot={`Checked ${LAST_CHECKED}.`} />
   </div>

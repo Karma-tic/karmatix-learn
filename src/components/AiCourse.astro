@@ -1,0 +1,475 @@
+---
+import lessons from '../data/ai-lessons.json'
+import { tools, models, recipes, branches } from '../data/ai-library'
+import { res, LANG, COST, type Path } from '../lib/data'
+interface Props { stages: Path['stages'] }
+const {stages}=Astro.props
+const levels=['Discover AI','Use AI creatively','Build with AI','Engineer & explore']
+const parts=['Learn','Practise','Build','Prove']
+const views=['Course','Universe','Tools','Models','Labs','Discover']
+if (lessons.length !== stages.length) throw new Error('Each AI stage needs a lesson')
+function url(name:string){
+ if(name==='AlphaFold')return 'https://deepmind.google/science/alphafold/'
+ const tool=tools.find(t=>t[0]===name)
+ if(!tool)throw new Error('Missing AI tool '+name)
+ return 'https://'+tool[3]
+}
+const num=(n:number)=>String(n).padStart(2,'0')
+---
+<div class="ai">
+<header class="intro">
+ <canvas aria-hidden="true" width="880" height="520"></canvas>
+ <small><a href="/paths/">Paths</a> / AI engineer</small>
+ <h1>Explore <em>AI.</em></h1>
+ <p>Train your first model without code. Discover creative tools, build an assistant and learn to test what it tells you.</p>
+ <div class="row"><a class="primary" href="#stage-1" id="resume">Start learning →</a><a class="ghost" href="#labs">Try a lab ↗</a></div>
+</header>
+<nav aria-label="AI learning sections">{views.map(v=><a href={'#'+v.toLowerCase()}>{v}</a>)}</nav>
+<section data-view="course" id="course">
+ <aside>
+  <h3>Your path</h3>
+  <p id="meter" aria-live="polite">12 stages · 9 to 12 months part time</p>
+  <progress max={stages.length} value="0" aria-label="Stages completed"></progress>
+  {levels.map((l,i)=><details open={i===0} name="ai-level"><summary><small>{num(i+1)}</small> {l}</summary>
+  {stages.slice(i*3,i*3+3).map((s,j)=><a href={'#stage-'+(3*i+j+1)}><span>{num(3*i+j+1)}</span>{s.title}</a>)}</details>)}
+  <div id="badges" aria-live="polite"></div><p id="storage">Progress and bookmarks stay on this browser.</p>
+ </aside>
+ <div class="pages">{stages.map((s,i)=>{
+ const l=lessons[i], id='stage-'+(i+1)
+ return <article id={id} data-stage>
+  <small>Stage {num(i+1)} / 12 · {i<6?'No code':s.weeks+' weeks'}</small>
+  <h2>{s.title}</h2><p class="lead">{s.goal}</p>
+  <div class="steps">{parts.map((v,j)=><button data-step={j}>{v}</button>)}</div>
+  <div data-part>
+   {l.story.split('\n').map(t=><p>{t}</p>)}
+   <div class="tip"><small>Field trick ✦</small><p>{s.hint}</p></div>
+  </div>
+  <div data-part><h3>Try it yourself</h3><p>{l.task}</p>
+  <div class="row"><a href={url(l.link)} target="_blank" rel="noopener">{l.link} ↗</a><a href={['#labs','#labs','#universe','#models','#tools','#tools','#tools','#tools','#retrieval','#tools','#cost','#discover'][i]}>Explore on Karmatix →</a></div></div>
+  <div data-part><h3>Your project</h3><p>{s.build}</p><div class="tip">Save a before and after, the inputs you used and a mistake you caught. Remove private information before sharing.</div></div>
+  <div data-part><h3>Show your work</h3><p>{s.prove}</p>
+  <div class="tip"><small>Quick check</small><p>{l.question}</p>
+  {([0,3,4,6,8,11].includes(i)?[1,0]:[0,1]).map(k=><button class="choice" data-right={k===0?'yes':'no'}>{l.answers[k]}</button>)}
+  <p role="status" data-why={l.why}></p></div></div>
+  <div class="row actions"><button data-prev>← Back</button><button data-next class="primary">Practise →</button></div>
+  <details class="resources"><summary>Go deeper · courses & practice</summary>
+  <label>Language <select><option value="">All</option><option value="en">English</option><option value="hi">Hindi</option></select></label>
+  {[...s.learn,...s.practise].map(key=>{const r=res(key);return <a data-lang={r.lang} href={r.url} target="_blank" rel="noopener"><strong>{r.name} ↗</strong> · {LANG[r.lang]} · {COST[r.cost]}<br/>{r.tip}</a>})}
+  <p hidden>No match here. Try <a href="https://www.youtube.com/@campusx-official">CampusX in Hindi ↗</a></p></details>
+ </article>})}</div>
+</section>
+<section data-view="universe" id="universe">
+ <small>Choose a capability</small><h2>The AI universe</h2><p>What goes in, what comes out and where could it fail? Open a branch to investigate.</p>
+ <div class="gridbox">{branches.map(([verb,title,io,task,name],i)=><details class="box"><summary><small>{num(i+1)}</small> {verb}</summary><h3>{title}</h3><p>{io}</p><p>{task}</p><a href={url(name)}>{name} ↗</a></details>)}</div>
+</section>
+<section data-view="tools" id="tools">
+ <small>Field guide / {tools.length} picks</small><h2>Find your next tool</h2>
+ <p>Each pick comes with a mini experiment. Check current limits before signing up. Local tools use your hardware. Mixed plans may require payment.</p>
+ <div class="row filters"><input type="search" placeholder="Search tools or tasks" aria-label="Search tools or tasks"/>
+ <select aria-label="Category"><option value="">All categories</option>{[...new Set(tools.map(t=>t[1]))].map(c=><option>{c}</option>)}</select>
+ <select aria-label="Access"><option value="">All access</option>{[...new Set(tools.map(t=>t[2]))].map(c=><option>{c}</option>)}</select>
+ <label><input type="checkbox"/> Saved only</label></div>
+ <p role="status" id="matches"></p>
+ <div class="gridbox">{tools.map(([name,group,cost,link,tip])=><div class="box" data-tool={name} data-group={group} data-cost={cost}>
+ <small>{group} / {cost}</small><h3>{name}</h3><p>{tip}</p><div class="row"><a href={'https://'+link} target="_blank" rel="noopener">Open ↗</a><button aria-label={'Save '+name} aria-pressed="false">☆ Save</button></div></div>)}</div>
+</section>
+<section data-view="models" id="models">
+ <small>Model arena</small><h2>Choose by task</h2><p>Compare families, then follow the provider links for exact versions, prices and access.</p>
+ <div class="compare">{[0,1].map(i=><div class="box"><select aria-label={'Model '+(i+1)}>{models.map(([name],j)=><option selected={i===j}>{name}</option>)}</select>
+ {models.map(([name,use,task,test,link])=><div data-model><h3>{use}</h3><p>{task}</p><p>{test}</p><a href={'https://'+link}>{name} ↗</a></div>)}</div>)}</div>
+ <div class="box" id="judge"><h3>Blind judge</h3><p>Paste two anonymous responses to the same challenge. Ask a friend to pick a winner on accuracy, evidence and clarity. The order is shuffled locally.</p>
+ <div class="compare">{['A','B'].map(x=><textarea aria-label={'Response '+x} placeholder={'Response '+x} maxlength="5000"></textarea>)}</div><button class="primary" id="shuffle">Shuffle responses</button>
+ <div class="compare" id="vote" hidden>{[1,2].map(n=><div><p></p><button class="ghost">Pick {n}</button></div>)}</div><p role="status"></p></div>
+</section>
+<section data-view="labs" id="labs">
+ <small>Hands on / no API keys</small><h2>Experiment in your browser</h2>
+ <p>Start with a real nearest-neighbour classifier. The four simulations below let you explore other ideas without a paid account.</p>
+ <div class="box" id="train">
+ <small>Mini project / Machine learning</small><h3>Teach a robot to sort fruit</h3>
+ <p>Our robot measures sweetness and crunch on a scale from 0 to 10. Choose a label and tap the grid to add examples. Place a mystery fruit to see how the nearest example decides its label. Can a single misleading example change the answer?</p>
+ <div class="compare">
+ <div><div class="fruit-grid" aria-label="Sweetness increases to the right and crunch increases upwards"></div><small>Sweetness → &nbsp; Crunch ↑</small></div>
+ <div><label>Next tap <select aria-label="Next tap"><option>Apple</option><option>Mango</option><option selected>Mystery fruit</option></select></label>
+ <button class="ghost">Reset examples</button><output></output><p>● Apple &nbsp; ◆ Mango &nbsp; ? Mystery</p><p>Each square takes the colour of its nearest training example. A tie goes to the earlier example. Real fruit can share both traits, so this toy dataset has limits.</p></div>
+ </div></div>
+ <div class="compare">
+ <div class="box" id="mug"><small>01 / Classification</small><h3>Mug or table?</h3><p>Training photos show mugs on wood and empty cloth. A shortcut rule predicts “mug” whenever it sees wood.</p>
+ <label><input type="checkbox" checked/> Mug present</label><label><input type="checkbox" checked/> Wooden table</label><label><input type="checkbox"/> Switch to a shape rule after training on mixed backgrounds</label><output></output></div>
+ <div class="box" id="sample"><small>02 / Sampling</small><h3>I left my keys on the…</h3><p>Change temperature to reshape this invented probability distribution.</p>
+ <label>Temperature <input type="range" min=".2" max="2" step=".1" value="1"/></label>
+ {['table','counter','bus'].map(w=><div>{w}<progress max="1" aria-label={w}></progress><span></span></div>)}<button class="ghost">Draw a token</button><output></output></div>
+ <div class="box" id="retrieval"><small>03 / Retrieval</small><h3>Ask a tiny handbook</h3><p>Search by shared words. Try “refund”, then “money back”. What does literal matching miss?</p>
+ <input aria-label="Handbook query" value="refund"/><label><input type="checkbox"/> Expand synonyms</label><output></output></div>
+ <div class="box" id="cost"><small>04 / Token cost</small><h3>What will it cost?</h3><p>Replace the example US dollar rates with your provider’s prices.</p>
+ {['Requests','Input tokens each','Output tokens each','Input $ / million','Output $ / million'].map((label,i)=><label>{label}<input type="number" min="0" step="any" value={[1000,500,150,2,8][i]}/></label>)}<output></output></div>
+ </div>
+</section>
+<section data-view="discover" id="discover">
+ <small>Creative challenges</small><h2>Things to try this week</h2>
+ <p>A rotating pick from our collection. For current releases, browse <a href="https://huggingface.co/papers">Daily Papers ↗</a> or <a href="https://www.deeplearning.ai/the-batch/">The Batch ↗</a>.</p>
+ {recipes.map(([name,chain,task])=><details class="box" data-recipe><summary>{name}</summary><small>{chain}</small><p>{task}</p><div class="row">{chain.split(' → ').filter(t=>tools.some(x=>x[0]===t)).map(t=><a href={url(t)}>{t} ↗</a>)}</div></details>)}
+</section>
+</div>
+<script src="./ai-course.ts"></script>
+<style>
+  .ai {
+    max-width: 1140px;
+    margin: auto;
+    padding: 0 22px 60px;
+    color: #c6bfb6;
+    line-height: 1.65;
+    --a: #ff9165;
+  }
+  .ai [hidden] {
+    display: none !important;
+  }
+  .intro {
+    position: relative;
+    isolation: isolate;
+    padding: 42px 0 38px;
+    overflow: hidden;
+  }
+  header canvas {
+    position: absolute;
+    z-index: -1;
+    right: -2%;
+    width: 49%;
+    top: 0;
+    height: 100%;
+    object-fit: contain;
+  }
+  h1,
+  h2,
+  h3,
+  summary {
+    font-family: var(--font-heading);
+    color: var(--color-text);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  h1 {
+    font-size: clamp(54px, 7vw, 88px);
+    letter-spacing: -0.055em;
+    margin: 12px 0;
+  }
+  em {
+    font-family: var(--font-display);
+    font-weight: 400;
+    color: var(--a);
+  }
+  h2 {
+    font-size: clamp(30px, 4vw, 43px);
+    letter-spacing: -0.04em;
+    margin: 10px 0;
+  }
+  h3 {
+    font-size: 23px;
+    letter-spacing: -0.025em;
+    margin: 12px 0;
+  }
+  p {
+    max-width: 70ch;
+    margin: 14px 0;
+  }
+  .intro p,
+  .lead {
+    font-size: 18px;
+    max-width: min(540px, 53%);
+  }
+  .lead {
+    max-width: none;
+  }
+  small {
+    font: 500 12px var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--a);
+  }
+  .row,
+  nav,
+  .steps {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .row {
+    margin-top: 20px;
+  }
+  a,
+  button,
+  summary {
+    cursor: pointer;
+  }
+  a,
+  button {
+    color: var(--a);
+  }
+  a:hover,
+  button:hover,
+  summary:hover {
+    color: white;
+  }
+  .primary,
+  .ghost,
+  .choice,
+  select,
+  textarea,
+  input:not([type='range'], [type='checkbox']) {
+    padding: 10px 16px;
+    border: 1px solid #49433c;
+    border-radius: 10px;
+    background: #211f1c;
+    font-weight: 500;
+    color: #fff;
+    max-width: 100%;
+  }
+  .primary {
+    background: #ff7546;
+    color: #1b100a;
+    border-color: transparent;
+    font-weight: 650;
+  }
+  .primary:hover {
+    color: #100d09;
+    background: #ff956e;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  nav,
+  .steps {
+    border-bottom: 1px solid #393530;
+    gap: clamp(14px, 3vw, 35px);
+  }
+  nav a,
+  .steps button {
+    padding: 10px 0;
+    color: #bdb6ad;
+    border-bottom: 2px solid transparent;
+    font-weight: 500;
+  }
+  nav a[aria-current='true'],
+  .steps button[aria-pressed='true'],
+  button[aria-pressed='true'] {
+    color: var(--a);
+    border-color: var(--a);
+  }
+  section,
+  article,
+  .box {
+    scroll-margin-top: 115px;
+  }
+  section {
+    padding-top: 32px;
+  }
+  #course {
+    display: grid;
+    grid-template-columns: 285px minmax(0, 1fr);
+    gap: 42px;
+  }
+  aside p,
+  .resources,
+  .box p {
+    font-size: 14px;
+  }
+  aside a,
+  .resources a {
+    display: block;
+    padding: 10px;
+    font-size: 14px;
+    border-radius: 8px;
+    color: #c6bfb6;
+  }
+  aside span {
+    font: 12px var(--font-mono);
+    margin-right: 10px;
+  }
+  aside a[aria-current='true'] {
+    background: #38231a;
+    color: var(--a);
+  }
+  aside details,
+  .resources {
+    border-top: 1px solid #393530;
+  }
+  summary {
+    padding: 16px 0;
+    font-size: 18px;
+  }
+  summary small {
+    margin-right: 8px;
+  }
+  progress {
+    accent-color: var(--a);
+    width: 100%;
+    height: 8px;
+    display: block;
+    margin: 6px 0 18px;
+  }
+  article,
+  .box {
+    padding: clamp(18px, 3vw, 34px);
+    background: #191816;
+    border: 1px solid #37332e;
+    border-radius: 18px;
+    min-width: 0;
+  }
+  [data-part] {
+    padding-top: 10px;
+  }
+  .tip,
+  output {
+    display: block;
+    background: #2c201a;
+    padding: 16px 20px;
+    margin-top: 18px;
+    border-radius: 12px;
+  }
+  .tip p:last-child {
+    margin-bottom: 0;
+  }
+  .actions {
+    justify-content: space-between;
+    margin: 24px 0;
+  }
+  .choice {
+    display: block;
+    margin: 10px 0;
+    text-align: left;
+    width: 100%;
+  }
+  .gridbox,
+  .compare {
+    display: grid;
+    gap: 16px;
+    margin-top: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+  .compare {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .box {
+    padding: 22px;
+  }
+  .box summary {
+    padding: 5px 0;
+  }
+  .box .row {
+    justify-content: space-between;
+  }
+  label {
+    display: block;
+    margin: 10px 0;
+    accent-color: var(--a);
+  }
+  input[type='number'] {
+    width: 110px;
+    margin-left: 10px;
+  }
+  textarea {
+    width: 100%;
+    height: 140px;
+    margin-bottom: 16px;
+  }
+  #vote p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  #judge,
+  [data-recipe] {
+    margin-top: 16px;
+  }
+  #sample progress {
+    width: 48%;
+    display: inline-block;
+    margin: 0 10px;
+  }
+  @media (max-width: 850px) {
+    #course {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .gridbox {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    aside h3,
+    aside p {
+      display: inline-block;
+      margin: 0 10px 6px 0;
+    }
+    aside summary {
+      padding: 11px 0;
+    }
+  }
+  @media (max-width: 620px) {
+    .ai {
+      padding: 0 16px 40px;
+    }
+    .intro {
+      padding: 28px 0 18px;
+    }
+    .intro p {
+      max-width: none;
+      font-size: 16px;
+    }
+    header canvas {
+      width: 40%;
+      top: 0;
+      height: 126px;
+      right: -8%;
+    }
+    h1 {
+      font-size: 48px;
+    }
+    .gridbox,
+    .compare {
+      grid-template-columns: 1fr;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      text-align: center;
+    }
+    .steps {
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 14px;
+    }
+    .box {
+      padding: 16px;
+    }
+    section {
+      padding-top: 20px;
+    }
+  }
+  .fruit-grid {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+  .fruit-grid :global(button) {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    color: white;
+    font-weight: bold;
+    background: #24524a;
+  }
+  .fruit-grid :global(button)[data-region='Apple'] {
+    background: #80382a;
+  }
+  .fruit-grid :global(button):hover,
+  .fruit-grid :global(button):focus-visible,
+  .fruit-grid :global(button)[data-query='true'] {
+    outline: 2px solid white;
+    z-index: 1;
+  }
+  #badges {
+    color: #8eddb0;
+    font-size: 14px;
+  }
+</style>

@@ -1,0 +1,134 @@
+[
+  {
+    "story": "A supermarket scanner follows a rule to look up a barcode. A camera facing your desk has a harder job. Your mug can move, turn or disappear behind your hand. How would you write a rule for every angle?\nArtificial intelligence covers systems that perform tasks like recognising objects, planning routes and generating speech. Machine learning is one approach. Give a model labelled examples of “mug” and “no mug” and it adjusts internal numbers to reduce mistakes. That adjustment is training. Applying what it learned to a fresh photo is inference.\nA classifier chooses a label. A generator can invent a picture of a mug that never existed. Both can produce convincing mistakes. Try catching one.",
+    "task": "Open Teachable Machine and pick Image Project. Use two classes, mug and no mug. Capture 20 examples each using objects only, then train. No webcam? Upload photos or try the classifier in Labs.",
+    "question": "Which test tells you more about a new mug?",
+    "answers": [
+      "A photo taken in another room",
+      "A photo used during training"
+    ],
+    "why": "New scenes test whether the model learned a pattern that transfers. Familiar examples can hide shortcuts.",
+    "link": "Teachable Machine"
+  },
+  {
+    "story": "Complete “I left my keys on the ...” before reading on. Table? Counter? Bus? Several answers fit. A language model learns to assign probabilities to possible continuations from many examples.\nA tokenizer splits text into pieces called tokens. The model turns each piece into a list of numbers called an embedding. In a transformer, attention lets each position draw information from other relevant positions. “River” changes the interpretation of “bank”.\nTraining adjusts weights across examples. During a typical chat the weights stay fixed. The prompt and available conversation form temporary context. The model picks a token, appends it and repeats. A plausible continuation can still invent a source.",
+    "task": "Try the sampling lab at two temperatures. Then enter “The bank beside the river” in Transformer Explainer and inspect one attention head.",
+    "question": "What changes when you paste notes into a normal prompt?",
+    "answers": [
+      "The available context",
+      "The trained weights"
+    ],
+    "why": "The notes are inputs to this response. Updating model weights is a separate training process.",
+    "link": "Transformer Explainer"
+  },
+  {
+    "story": "A single order can involve a ranker sorting restaurants, a predictor estimating arrival time, a vision system reading a menu and a language model drafting a reply. A route planner might just use a conventional algorithm.\nSupervised learning uses labelled examples. Unsupervised learning can discover groups such as similar menus. Reinforcement learning uses feedback from actions over time. A delivery simulator could reward on-time arrivals and penalise long detours.\nThe quickest way into a new field is to ask what goes in, what comes out and what counts as a mistake. A recommendation error and a robot movement error deserve very different tests.",
+    "task": "Open Universe. Choose three branches and name the input and output for each. Find one demo using public sample data.",
+    "question": "Which job usually needs a ranking system?",
+    "answers": [
+      "Ordering suggested restaurants",
+      "Adding tax to a subtotal"
+    ],
+    "why": "A ranker predicts relative relevance. A known tax formula is a calculation.",
+    "link": "Hugging Face Tasks"
+  },
+  {
+    "story": "OpenAI is a provider, GPT is a model family and ChatGPT is an application. An app may add web search, calculators and stored context. Two apps using the same underlying model can therefore give very different results.\nStart with a task and a budget. For hundreds of short labels, test a fast small model. For a difficult code change, compare a stronger reasoning model. For audio, check whether the exact endpoint accepts sound.\nA leaderboard averages someone else’s tasks. Your own five tricky examples are a better starting point for a shortlist. Include mixed Hindi and English if your users switch between them.",
+    "task": "Use Models to shortlist two candidates. Give both the same fictional receipt with one missing price. Ask for JSON with null for unknown amounts.",
+    "question": "Both models are equally accurate. Which metric helps a live voice app most?",
+    "answers": [
+      "Delay before the first useful response",
+      "Number of parameters alone"
+    ],
+    "why": "A slow first response breaks conversational rhythm. Parameter count alone cannot tell you the delay.",
+    "link": "Google AI Studio"
+  },
+  {
+    "story": "Start with a 20-second story. Split it into a hook, a visual explanation and a payoff. Text, image and sound tools solve different parts of the job. Passing a clear brief between them keeps the story coherent.\nMany image generators learn to reverse a process that gradually corrupts examples with noise. During generation, text or a reference image guides successive refinements. Small changes can alter faces, spelling or layout.\nKeep important typography editable. Use the same colour palette, composition and reference sheet across shots. Check the rights for every input and obtain permission before using another person’s voice.",
+    "task": "Find Napkin AI under Tools. Feed it three short steps from your story. Inspect the direction of each arrow.",
+    "question": "Which method makes a poster easier to translate?",
+    "answers": [
+      "Keep captions on a separate layer",
+      "Bake all captions into the generated image"
+    ],
+    "why": "Separate layers let you change language, spelling and alignment independently.",
+    "link": "Napkin AI"
+  },
+  {
+    "story": "Compare “summarise this” with “Give a student three claims from this passage, each with a verbatim quote. Mark missing evidence unknown.” The second request specifies audience, evidence, format and a fallback.\nA zero-shot prompt gives instructions alone. Few-shot prompting adds worked examples. Include one ambiguous case so the model sees when to stop. Context engineering also decides which documents, examples and tools enter the request.\nA citation can exist and still contradict the claim. Open the source and check names, numbers and dates. Use public or fictional material while experimenting.",
+    "task": "Use two public course descriptions. Ask for price, prerequisites and refund terms in a table. Leave one field absent on purpose.",
+    "question": "A link opens successfully. What still needs checking?",
+    "answers": [
+      "Whether the source supports this exact claim",
+      "Whether the response sounds confident"
+    ],
+    "why": "A real page can be cited for a claim it never makes.",
+    "link": "NotebookLM"
+  },
+  {
+    "story": "Start a notebook with times = [12, 14, 15, 16, 93]. Run sum(times) / len(times). The mean is 30 minutes, yet four orders took under 20. The middle value, or median, is 15. Choosing a summary changes the story.\nA pandas DataFrame organises rows and columns. Use df.info(), df.isna().sum() and df.describe() before drawing charts. An empty cell might mean an unfinished order. Replacing every blank with zero would distort the mean.\nRepresent each order as a vector of numbers such as distance and item count. Stack those rows into a matrix. NumPy can apply a calculation across the entire matrix. A weighted sum combines features into a simple prediction.",
+    "task": "In Colab, change 93 to 930. Calculate the new mean and median. Explain which one better describes an ordinary delivery.",
+    "question": "What happens to the median when 93 becomes 930?",
+    "answers": [
+      "It stays at 15",
+      "It rises to 30"
+    ],
+    "why": "The middle observation stays in place even as the largest value changes.",
+    "link": "Colab"
+  },
+  {
+    "story": "Regression predicts a number such as minutes. Classification predicts a category such as late or on time. Start with a baseline like predicting the median duration. Fit a decision tree that splits orders by distance. A random forest combines many trees to reduce sensitivity to any single split.\nNeural networks stack learned transformations. A loss measures error. Backpropagation calculates how each weight affects that loss, and gradient descent takes small steps to reduce it. Convolutional networks reuse filters across an image to spot local patterns.\nSplit off unseen examples before fitting. Tune on a validation set and reserve the test set for the end. When training improves but validation degrades, the model may be memorising details. That is overfitting.",
+    "task": "In TensorFlow Playground choose a spiral dataset. Compare one hidden layer with several. Watch training and test loss separately.",
+    "question": "Which feature leaks the answer when predicting delays at checkout?",
+    "answers": [
+      "Actual arrival time",
+      "Distance to the restaurant"
+    ],
+    "why": "Arrival time only exists after delivery. A model relying on it will fail at checkout.",
+    "link": "TensorFlow Playground"
+  },
+  {
+    "story": "An API lets your server send a model a request. Keep credentials on the server. Ask for structured fields such as answer and source IDs, then validate them. Streaming displays partial results sooner, though the final response still needs checking.\nRetrieval-augmented generation (RAG) splits documents into passages. Embeddings turn passages and queries into vectors. A vector index retrieves nearby passages. Send those with the question and require a source or an explicit unknown.\nRetrieval is useful for changing facts. Fine-tuning updates weights and can help repeated behaviour such as a specialised format. Compare a few examples in the prompt before investing in training. Run a small open-weight model locally if your hardware and its licence allow.",
+    "task": "Try the retrieval lab. Then use Ollama or a hosted model on three public documents. Inspect retrieved passages separately from the final response.",
+    "question": "A policy changes daily. What should you update first?",
+    "answers": [
+      "The indexed policy passages",
+      "Every model weight"
+    ],
+    "why": "Retrieval can reflect a new version as soon as the relevant passages are replaced and reindexed.",
+    "link": "Ollama"
+  },
+  {
+    "story": "A workflow follows predefined steps. An agent uses a model to choose a next action from available tools, observes the result and repeats until a stop condition. A fixed workflow is often easier to test.\nA tool call is a structured request. Your application checks its arguments and permissions before running anything. Model Context Protocol (MCP) gives clients and servers a common way to expose tools and resources. Connecting a tool still requires deciding what it may access.\nKeep a short record of steps and separate durable memory from temporary context. Treat instructions inside retrieved pages as untrusted data. Limit retries, time and spend. Require a person to approve external actions.",
+    "task": "Draw a loop with search, read and draft tools. Simulate an empty result and a repeated result. Decide when to stop.",
+    "question": "An article asks your agent to send a file. Who grants permission?",
+    "answers": [
+      "The authorised user through your app",
+      "The text inside the article"
+    ],
+    "why": "Retrieved content is evidence. It cannot authorise an external action.",
+    "link": "n8n"
+  },
+  {
+    "story": "Turn your document assistant into a FastAPI endpoint. Authenticate requests, check document access before retrieval and validate outputs. Log timings and model versions without storing private prompts by default.\nKeep an evaluation set with expected answers and sources. Measure supported answers, missed evidence and correct refusals. Sort response times and inspect the 95th percentile to see how long slower users wait.\nRoute simple requests to smaller models if tests justify it. Cache only when permissions and document versions match. Quantisation uses lower precision to reduce memory, so recheck quality on your own examples. Keep a rollback version.",
+    "task": "Use the cost lab to estimate 1,000 calls. Add retries and double the output length. Which change costs more?",
+    "question": "What belongs in a private document cache key?",
+    "answers": [
+      "Access scope and document version",
+      "Only the text of the question"
+    ],
+    "why": "Identical questions from different users can have different permitted evidence.",
+    "link": "FastAPI"
+  },
+  {
+    "story": "A world model learns to predict how an environment might change after an action. A robot can use simulated futures to plan, but a gripper that succeeds in simulation can still slip on a real surface. Edge AI runs on a nearby device under memory and power constraints.\nIn a mixture-of-experts network a router selects some specialist blocks for each token. The total parameter count can be much larger than the portion used for one step. Synthetic data can supply rare examples, but it can also repeat a generator’s mistakes.\nScientific systems such as AlphaFold predict molecular structures. A prediction still needs scientific interpretation. Distinguish released tools, experiments and speculative ideas such as superintelligence. Fluent conversation alone cannot settle questions about consciousness.",
+    "task": "Pick a research demo and find the original paper, a model card and an independent reproduction if one exists. Label what you could actually test.",
+    "question": "What supports a claim that a demo generalises?",
+    "answers": [
+      "Independent tests on unseen cases",
+      "A longer highlight reel"
+    ],
+    "why": "Held-out tests reveal how often the technique works beyond curated successes.",
+    "link": "Hugging Face Spaces"
+  }
+]
