@@ -424,77 +424,195 @@
     "id": "ai",
     "name": "AI engineer",
     "role": "AI or ML engineer",
-    "summary": "Build useful products with machine learning and large language models.",
-    "outcome": "Train, evaluate and ship ML and LLM features behind a real API, with evals.",
+    "summary": "Explore AI without code, compare tools and build your first intelligent app.",
+    "outcome": "Start with a camera experiment. Finish with a deployed AI product you can test and explain.",
     "months": "9 to 12",
-    "start": "Python basics",
+    "start": "No coding needed",
     "stages": [
       {
-        "title": "Python and maths you need",
-        "goal": "Python, NumPy, pandas and the intuition behind ML.",
-        "weeks": "4 to 6",
+        "title": "What counts as AI?",
+        "goal": "Can a computer learn to recognise your mug?",
+        "weeks": "1",
+        "learn": [
+          "google-mlcc"
+        ],
+        "practise": [
+          "colab"
+        ],
+        "build": "Train a second version with both backgrounds in each class. Keep ten unseen shots aside for a fair comparison.",
+        "prove": "Count correct guesses out of ten for both versions. Save one surprising miss and explain how you would collect better examples.",
+        "hint": "The model might recognise your table. Photograph mugs only on wood and empty scenes only on cloth. Now swap the backgrounds. Did you train a furniture detector?"
+      },
+      {
+        "title": "Inside a language model",
+        "goal": "Play the next-token game and see why a fluent answer can be wrong.",
+        "weeks": "1",
         "learn": [
           "3b1b-nn",
+          "karpathy-zero-to-hero"
+        ],
+        "practise": [
+          "colab"
+        ],
+        "build": "Draw a five-frame comic showing a prompt, tokens, vectors, context and a generated token.",
+        "prove": "Explain to a friend why a lower temperature cannot guarantee a factual answer.",
+        "hint": "Replace one name with an invented word. Watch how it splits into tokens. Equal character counts can cost different amounts."
+      },
+      {
+        "title": "The AI universe",
+        "goal": "Find the models hiding inside a food delivery app.",
+        "weeks": "1",
+        "learn": [
+          "hf-learn"
+        ],
+        "practise": [
+          "kaggle"
+        ],
+        "build": "Sketch an intelligent food delivery app. Mark one place where a fixed rule is enough.",
+        "prove": "For each model write one failure a customer would notice and one measurement to catch it.",
+        "hint": "Browse by task on Hugging Face. Searching “depth estimation” instead of “image AI” reveals models that turn a flat photo into a map of near and far surfaces."
+      },
+      {
+        "title": "Pick the right model",
+        "goal": "Run a blind comparison before trusting a leaderboard.",
+        "weeks": "1",
+        "learn": [
+          "dlai-short"
+        ],
+        "practise": [
+          "ollama"
+        ],
+        "build": "Run five receipts through both. Record exact matches, invented amounts, response time and cost. Use the blind judge to compare.",
+        "prove": "Choose a winner for 10 receipts and for 10,000. Explain what would change your mind.",
+        "hint": "Strip the model names off two outputs before judging. Swap their order on the next round to catch a preference for the first answer."
+      },
+      {
+        "title": "A creative studio in your pocket",
+        "goal": "Turn one idea into a diagram, an image and a voiceover.",
+        "weeks": "1",
+        "learn": [
+          "hf-learn"
+        ],
+        "practise": [
+          "colab"
+        ],
+        "build": "Make a storyboard for a fictional chai brand. Create three frames and record your own narration. Try the Tools recipes for a second version.",
+        "prove": "Show both versions without sound. Can a friend tell what happens in the right order?",
+        "hint": "Generate a wordless background with empty space on the left. Add your title in a layout editor. Now you can publish Hindi and English versions without regenerating the artwork."
+      },
+      {
+        "title": "Make answers verifiable",
+        "goal": "Turn a vague request into a repeatable research workflow.",
+        "weeks": "1",
+        "learn": [
+          "anthropic-courses",
+          "openai-cookbook"
+        ],
+        "practise": [
+          "colab"
+        ],
+        "build": "Create a reusable prompt with an example row, a missing-value rule and a column for exact evidence.",
+        "prove": "Check every quote against the originals. Count unsupported claims before and after your rewrite.",
+        "hint": "Ask for the smallest quote that would change the conclusion. It often surfaces exceptions buried in a footnote."
+      },
+      {
+        "title": "Python, data and maths",
+        "goal": "Find the misleading average in a delivery dataset.",
+        "weeks": "4 to 6",
+        "learn": [
+          "cs50p",
           "pandas",
           "campusx"
-        ],
-        "practise": [
-          "kaggle"
-        ],
-        "build": "Clean and explore two public datasets in notebooks with clear charts.",
-        "prove": "Notebooks published on Kaggle.",
-        "hint": null
-      },
-      {
-        "title": "Classic ML",
-        "goal": "Train, validate and explain models.",
-        "weeks": "6 to 8",
-        "learn": [
-          "ml-specialization",
-          "google-mlcc",
-          "krish-naik"
-        ],
-        "practise": [
-          "kaggle"
-        ],
-        "build": "One Kaggle Getting Started competition with a written approach.",
-        "prove": "A ranked submission and a public notebook.",
-        "hint": null
-      },
-      {
-        "title": "Deep learning and LLMs",
-        "goal": "How neural networks and transformers really work.",
-        "weeks": "6 to 8",
-        "learn": [
-          "fastai",
-          "karpathy-zero-to-hero",
-          "hf-learn"
         ],
         "practise": [
           "kaggle",
           "colab"
         ],
-        "build": "Fine-tune a small open model on your own data and publish it.",
-        "prove": "A model or Space on your Hugging Face profile.",
-        "hint": null
+        "build": "Clean two public datasets in notebooks. Keep a raw copy, document every dropped row and add one labelled chart per question.",
+        "prove": "Publish a reproducible notebook on Kaggle using shareable data. Restart and run every cell in order.",
+        "hint": "Plot missing values by day. A sudden stripe of gaps may expose a broken import before you train anything."
       },
       {
-        "title": "AI engineering",
-        "goal": "RAG, tools, agents, evaluation and deployment.",
-        "weeks": "6 to 8",
+        "title": "Teach a machine to predict",
+        "goal": "Beat a simple baseline, then investigate the mistakes.",
+        "weeks": "8 to 12",
         "learn": [
-          "dlai-short",
-          "anthropic-courses",
+          "ml-specialization",
+          "google-mlcc",
+          "krish-naik",
+          "fastai",
+          "karpathy-zero-to-hero"
+        ],
+        "practise": [
+          "kaggle",
+          "colab"
+        ],
+        "build": "Enter a Kaggle starter competition with a baseline and a tree model. Then train a small image classifier in fastai and inspect its most confident misses.",
+        "prove": "Publish the comparison, split method and three failure examples. Explain why accuracy can mislead when only 1% of orders are late.",
+        "hint": "Shuffle the training labels. If scores stay suspiciously high, check for duplicate examples or an answer column hiding in the inputs."
+      },
+      {
+        "title": "Build a document assistant",
+        "goal": "Make an app answer from your notes and show its evidence.",
+        "weeks": "4 to 6",
+        "learn": [
+          "hf-learn",
           "openai-cookbook",
-          "made-with-ml",
           "ai-engineering"
+        ],
+        "practise": [
+          "ollama",
+          "colab"
+        ],
+        "build": "Build a cited FAQ with a fallback for missing information. As an extension, fine-tune a small model on your own examples and compare format accuracy.",
+        "prove": "Test ten answerable and five unanswerable questions. Publish a demo with citations, refusal counts and one diagnosed retrieval miss.",
+        "hint": "Store section headings with each chunk. “30 days” means very little when detached from “returns” or “warranty”."
+      },
+      {
+        "title": "Agents and automation",
+        "goal": "Build a research assistant that knows when to stop.",
+        "weeks": "2 to 4",
+        "learn": [
+          "anthropic-courses",
+          "dlai-short"
         ],
         "practise": [
           "ollama"
         ],
-        "build": "A RAG app over real documents with an eval set, served with FastAPI and deployed.",
-        "prove": "An eval report showing what you improved and how you measured it.",
-        "hint": "Start with one provider and one open model. The patterns transfer."
+        "build": "Build a read-only research flow in n8n. Collect two public sources and prepare a draft with an approval step. Use mock data first.",
+        "prove": "Keep an action log. Demonstrate a safe stop after three failed searches and show that nothing is sent automatically.",
+        "hint": "Build a dry-run mode that prints proposed actions. You can catch a duplicate email or wrong recipient without sending anything."
+      },
+      {
+        "title": "Ship a reliable AI product",
+        "goal": "Measure quality, latency and cost before launch.",
+        "weeks": "4 to 6",
+        "learn": [
+          "made-with-ml",
+          "fastapi",
+          "docker"
+        ],
+        "practise": [
+          "pytest"
+        ],
+        "build": "Deploy the FAQ behind a protected API. Add a test suite, budget cap, monitoring and an explicit fallback on timeout.",
+        "prove": "Publish an evaluation report with baseline, revised results, latency, cost and a rollback plan. Use a synthetic test user to verify document isolation.",
+        "hint": "Track cost per correct answer. A cheap call that often needs three retries may cost more than the stronger model."
+      },
+      {
+        "title": "Explore the frontier",
+        "goal": "Separate a spectacular demo from a reliable capability.",
+        "weeks": "1 to 2",
+        "learn": [
+          "latent-space",
+          "the-batch"
+        ],
+        "practise": [
+          "hf-learn"
+        ],
+        "build": "Publish a one-page field guide comparing a research prototype, a downloadable model and a hosted product for the same task.",
+        "prove": "Give a five-minute demo with a failure case, hardware requirements, licence and a clear recommendation for a specific audience.",
+        "hint": "Read the limitations section of a model card before watching its demo. Make a prediction about where it will fail, then look for independent evidence."
       }
     ],
     "tools": [
